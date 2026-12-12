@@ -64,3 +64,13 @@ export async function removeItemAction(
     return { error: msg };
   }
 }
+
+/** Item count for the header bag badge; read-only, never creates a cart. */
+export async function getCartCountAction(): Promise<number> {
+  try {
+    const cart = await getCartDetails();
+    return cart.totalItems;
+  } catch {
+    return 0;
+  }
+}

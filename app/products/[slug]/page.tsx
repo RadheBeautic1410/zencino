@@ -4,6 +4,7 @@ import { ProductDetailView } from "@/components/store/product-detail-view";
 import { StoreShell } from "@/components/store/store-shell";
 import { getStorefrontProductBySlug } from "@/lib/catalog/storefront";
 import { env } from "@/lib/env";
+import { clampMetaText } from "@/lib/utils";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -19,12 +20,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   // The root layout's title template appends " | Zencino"; drop a brand suffix
   // already present in the SEO title so it is not repeated.
-  const title = (product.seoTitle || product.name).replace(
-    /\s*[|–-]\s*Zencino\s*$/i,
-    ""
+  // Keep under ~60 chars so the " | Zencino" suffix still fits in results.
+  const title = clampMetaText(
+    (product.seoTitle || product.name).replace(/\s*[|–-]\s*Zencino\s*$/i, ""),
+    60
   );
-  const description =
-    product.seoDescription || product.description.slice(0, 160);
+  const description = clampMetaText(
+    product.seoDescription || product.description,
+    160
+  );
   const primaryImg = product.media.find((m) => !m.isVideo)?.url;
 
   return {

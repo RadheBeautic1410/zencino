@@ -14,6 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { addToCartAction } from "@/app/actions/cart";
+import { announceCartCount } from "@/components/store/cart-events";
 import { ProductShare } from "@/components/store/product-share";
 import { trackFunnel } from "@/lib/analytics/track";
 
@@ -134,6 +135,7 @@ export function ProductDetailView({ product }: ProductDetailProps) {
         setCartError(res.error);
       } else {
         setAddedSuccess(true);
+        announceCartCount(res.totalItems);
         const variant = product.variants.find((v) => v.id === variantId);
         const priceMinor = variant?.priceMinor ?? 0;
         trackFunnel("add_to_cart", {

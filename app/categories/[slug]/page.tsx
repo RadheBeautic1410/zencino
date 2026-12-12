@@ -7,6 +7,7 @@ import {
   getStorefrontCategories,
   getStorefrontProducts,
 } from "@/lib/catalog/storefront";
+import { clampMetaText } from "@/lib/utils";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -24,8 +25,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: category.name,
     alternates: { canonical: `/categories/${slug}` },
-    description:
+    description: clampMetaText(
       category.description || `Discover ${category.name} from Zencino.`,
+      160
+    ),
   };
 }
 
