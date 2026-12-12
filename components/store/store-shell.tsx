@@ -26,8 +26,10 @@ import {
   useRef,
   useState,
 } from "react";
+import { getCartCountAction } from "@/app/actions/cart";
 import { BrandLogo } from "@/components/brand-logo";
 import { CampaignTracker } from "@/components/store/campaign-tracker";
+import { CART_UPDATED_EVENT } from "@/components/store/cart-events";
 import { DepthPointer } from "@/components/store/depth-pointer";
 import { FirebaseAnalytics } from "@/components/store/firebase-analytics";
 import { MetaPixel } from "@/components/store/meta-pixel";
@@ -237,6 +239,25 @@ export function StoreShell({
   const headerRef = useRef<HTMLElement>(null);
   const [chromeHeight, setChromeHeight] = useState<number | null>(null);
   const [headerHeight, setHeaderHeight] = useState<number | null>(null);
+  const [cartCount, setCartCount] = useState(0);
+
+  // Bag badge: load the count once, then follow add/update/remove events.
+  useEffect(() => {
+    let cancelled = false;
+    getCartCountAction().then((count) => {
+      if (!cancelled) {
+        setCartCount(count);
+      }
+    });
+    const onCartUpdated = (event: Event) => {
+      setCartCount((event as CustomEvent<number>).detail);
+    };
+    window.addEventListener(CART_UPDATED_EVENT, onCartUpdated);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(CART_UPDATED_EVENT, onCartUpdated);
+    };
+  }, []);
 
   // Escape closes whichever layer is open; Ctrl/Cmd+K jumps to the field.
   useEffect(() => {
@@ -473,12 +494,25 @@ export function StoreShell({
             </Link>
 
             <Link
-              className="group inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+              aria-label={
+                cartCount > 0
+                  ? `Shopping bag, ${cartCount} ${cartCount === 1 ? "item" : "items"}`
+                  : "Shopping bag"
+              }
+              className="group relative inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
               href="/cart"
               title="Shopping bag"
             >
               <ShoppingCart size={15} weight="bold" />
               <span className="hidden sm:inline">Bag</span>
+              {cartCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="-top-1.5 -right-1.5 absolute grid h-5 min-w-5 place-items-center rounded-full bg-amber-400 px-1 font-bold text-2xs text-black leading-none shadow"
+                >
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
             </Link>
           </div>
         </div>

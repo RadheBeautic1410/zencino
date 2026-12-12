@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { removeItemAction, updateQuantityAction } from "@/app/actions/cart";
+import { announceCartCount } from "@/components/store/cart-events";
 import { CouponBox } from "@/components/store/coupon-box";
 import { Button } from "@/components/ui/button";
 import type { CartPricing } from "@/lib/commerce/coupons";
@@ -72,6 +73,7 @@ export function CartView({ cart, pricing }: CartViewProps) {
       if (res.error) {
         setError(res.error);
       } else {
+        announceCartCount(res.totalItems);
         router.refresh();
       }
     });
@@ -84,6 +86,7 @@ export function CartView({ cart, pricing }: CartViewProps) {
       if (res.error) {
         setError(res.error);
       } else {
+        announceCartCount(res.totalItems);
         router.refresh();
       }
     });

@@ -66,9 +66,9 @@ export default async function SearchPage({ searchParams }: Props) {
           {trimmed ? (
             <div>
               <p className="text-xs font-bold uppercase tracking-ui text-muted-foreground mb-6">
-                Showing {products.length}{" "}
-                {products.length === 1 ? "result" : "results"} for &quot;
-                {trimmed}&quot;
+                {`Showing ${products.length} ${
+                  products.length === 1 ? "result" : "results"
+                } for "${trimmed}"`}
               </p>
 
               {products.length === 0 ? (
