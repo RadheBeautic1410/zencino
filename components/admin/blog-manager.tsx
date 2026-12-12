@@ -134,7 +134,9 @@ export function BlogManager({ posts }: { posts: Post[] }) {
     if (!(url && textarea)) {
       return;
     }
-    const alt = (file?.name ?? "").replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+    const alt = (file?.name ?? "")
+      .replace(/\.[^.]+$/, "")
+      .replace(/[-_]+/g, " ");
     const snippet = `![${alt}](${url})`;
     const { selectionStart, selectionEnd, value } = textarea;
     const before = value.slice(0, selectionStart).replace(/\n*$/, "");
@@ -296,7 +298,8 @@ export function BlogManager({ posts }: { posts: Post[] }) {
               <CardTitle>{editing ? "Edit Post" : "New Post"}</CardTitle>
               <CardDescription>
                 Content: blank line = new paragraph, &quot;## &quot; = heading,
-                &quot;- &quot; = bullet, ![alt](url) = image.
+                &quot;### &quot; = sub-heading, &quot;- &quot; = bullet,
+                ![alt](url) = image, [text](/products/slug) = link.
               </CardDescription>
             </CardHeader>
             <CardContent>
