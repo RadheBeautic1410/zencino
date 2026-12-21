@@ -402,12 +402,11 @@ export function ProductDetailView({ product }: ProductDetailProps) {
                     rel="noopener noreferrer"
                     target="_blank"
                   >
-                    <span>Buy on Amazon Prime</span>
+                    <span>Buy on Amazon</span>
                     <ArrowSquareOut size={16} weight="bold" />
                   </a>
                   <p className="text-center text-2xs text-muted-foreground">
-                    Order with your Amazon Prime account for fast delivery &
-                    verified returns.
+                    You will complete your order on Amazon.in.
                   </p>
                   <p className="text-center text-2xs font-semibold text-muted-foreground">
                     Zencino coupon codes apply to zencino.com orders only.
