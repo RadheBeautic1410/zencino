@@ -10,12 +10,12 @@ import {
   Gear,
   Headset,
   Megaphone,
-  Tag,
   Package,
   Receipt,
   SignOut,
   SquaresFour,
   Stack,
+  Tag,
   Tray,
   Truck,
   Users,
@@ -64,6 +64,27 @@ const operationsNavItems = [
     exact: false,
   },
   { href: "/admin/coupons", label: "Coupons", icon: Tag, exact: false },
+];
+
+const amazonNavItems = [
+  {
+    href: "/admin/amazon",
+    label: "Monthly Report",
+    icon: ChartBar,
+    exact: true,
+  },
+  {
+    href: "/admin/amazon/products",
+    label: "Amazon Products",
+    icon: Package,
+    exact: false,
+  },
+  {
+    href: "/admin/amazon/import",
+    label: "Import & Expenses",
+    icon: Receipt,
+    exact: false,
+  },
 ];
 
 const systemNavItems = [
@@ -126,6 +147,13 @@ export function AdminSidebar({ email }: { email: string }) {
             Commerce
           </p>
           {renderNavGroup(commerceNavItems)}
+        </div>
+
+        <div>
+          <p className="mb-2 px-3 text-3xs font-bold uppercase tracking-widest text-sidebar-foreground/40">
+            Amazon
+          </p>
+          {renderNavGroup(amazonNavItems)}
         </div>
 
         <div>
