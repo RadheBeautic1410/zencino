@@ -1,0 +1,1 @@
+ALTER TABLE "amazon_transactions" ADD COLUMN "selling_fees_minor" integer;
