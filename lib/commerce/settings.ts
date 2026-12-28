@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { SELLER_INFO } from "@/config/platform";
 import { storeSettings } from "@/db/schema/settings";
 import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
@@ -19,14 +20,15 @@ export interface StoreProfileConfig {
 
 export const DEFAULT_STORE_CONFIG: StoreProfileConfig = {
   storeName: "Zencino",
-  legalEntityName: "Zencino Retail Solutions Pvt. Ltd.",
-  gstin: "27AAACZ1234A1Z5",
-  pan: "AAACZ1234A",
-  cin: "U52100MH2026PTC123456",
-  registeredAddress:
-    "Unit 402, Trade Link Hub, Lower Parel, Mumbai, Maharashtra 400013, India",
-  supportEmail: "support@zencino.com",
-  supportPhone: "+91 98765 43210",
+  legalEntityName: SELLER_INFO.legalName,
+  gstin: SELLER_INFO.gstin,
+  // Characters 3 to 12 of a GSTIN are the holder's PAN
+  pan: SELLER_INFO.gstin.slice(2, 12),
+  // A proprietorship has no CIN
+  cin: "",
+  registeredAddress: `${SELLER_INFO.addressLine1}, ${SELLER_INFO.addressLine2}, ${SELLER_INFO.city}, ${SELLER_INFO.state} ${SELLER_INFO.pincode}, ${SELLER_INFO.country}`,
+  supportEmail: SELLER_INFO.supportEmail,
+  supportPhone: SELLER_INFO.supportPhone,
   supportHours: "Mon–Fri, 10:00 AM – 6:00 PM IST",
   dispatchPromise:
     "Orders dispatched within 24-48 business hours via insured express courier networks.",

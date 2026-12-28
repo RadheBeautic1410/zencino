@@ -17,6 +17,7 @@ import {
   inventoryMovements,
 } from "../db/schema/inventory";
 import { storeSettings } from "../db/schema/settings";
+import { DEFAULT_STORE_CONFIG } from "../lib/commerce/settings";
 import { db } from "../lib/db";
 import { saveMediaAsset } from "../lib/media/storage";
 
@@ -46,7 +47,7 @@ async function main() {
       .insert(inventoryLocations)
       .values({
         code: DEFAULT_LOCATION_CODE,
-        name: "Central Fulfilment Facility (Mumbai)",
+        name: "Central Fulfilment Facility",
         active: true,
       })
       .returning();
@@ -762,15 +763,14 @@ async function main() {
     .limit(1);
 
   const launchProfile = {
-    legalEntity: "Zencino Retail Private Limited",
+    legalEntityName: DEFAULT_STORE_CONFIG.legalEntityName,
     brandName: "Zencino",
-    gstin: "27AAACZ1234A1Z5",
-    pan: "AAACZ1234A",
-    cin: "U52100MH2026PTC123456",
-    registeredOffice:
-      "Unit 402, Signature Tower, Bandra Kurla Complex, Mumbai, MH 400051, India",
-    supportEmail: "support@zencino.in",
-    supportPhone: "+91 98765 43210",
+    gstin: DEFAULT_STORE_CONFIG.gstin,
+    pan: DEFAULT_STORE_CONFIG.pan,
+    cin: DEFAULT_STORE_CONFIG.cin,
+    registeredAddress: DEFAULT_STORE_CONFIG.registeredAddress,
+    supportEmail: DEFAULT_STORE_CONFIG.supportEmail,
+    supportPhone: DEFAULT_STORE_CONFIG.supportPhone,
     supportHours: "Mon - Sat, 10:00 AM - 7:00 PM IST",
     dispatchSla: "Orders dispatched within 24–48 working hours",
     freeShippingThresholdMinor: 99_900,

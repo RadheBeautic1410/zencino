@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { SELLER_INFO } from "@/config/platform";
 
 export const FREE_SHIPPING_THRESHOLD_PAISE = 99_900; // ₹999
 export const STANDARD_SHIPPING_PAISE = 7900; // ₹79
@@ -186,7 +187,7 @@ export interface GstBreakdown {
 export function calculateGstBreakdown(
   grossTotalMinor: number,
   buyerState?: string | null,
-  sellerState = "Maharashtra"
+  sellerState: string = SELLER_INFO.state
 ): GstBreakdown {
   const taxMinor = calculateInclusiveGst(grossTotalMinor);
   const taxableValueMinor = grossTotalMinor - taxMinor;

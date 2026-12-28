@@ -63,7 +63,7 @@ export function TaxInvoiceView({
   proof,
   backHref = "/account",
 }: TaxInvoiceViewProps) {
-  const buyerState = address?.state || "Maharashtra";
+  const buyerState = address?.state || SELLER_INFO.state;
   const isInterState =
     buyerState.trim().toLowerCase() !== SELLER_INFO.state.toLowerCase();
 
@@ -157,10 +157,6 @@ export function TaxInvoiceView({
                 <strong>GSTIN:</strong> {SELLER_INFO.gstin} ·{" "}
                 <strong>State Code:</strong> {SELLER_INFO.stateCode} (
                 {SELLER_INFO.state})
-              </p>
-              <p>
-                <strong>PAN:</strong> {SELLER_INFO.pan} · <strong>CIN:</strong>{" "}
-                {SELLER_INFO.cin}
               </p>
               <p>
                 <strong>Support:</strong> {SELLER_INFO.supportEmail} ·{" "}
@@ -389,7 +385,7 @@ export function TaxInvoiceView({
                   Replacement claims must be raised within 7 days of package
                   delivery with unboxing proof.
                 </li>
-                <li>Subject to Mumbai jurisdiction only.</li>
+                <li>Subject to {SELLER_INFO.city} jurisdiction only.</li>
               </ol>
             </div>
           </div>

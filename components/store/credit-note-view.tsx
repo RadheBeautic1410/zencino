@@ -53,7 +53,7 @@ export function CreditNoteView({
   address,
   backHref = "/account",
 }: CreditNoteViewProps) {
-  const buyerState = address?.state || "Maharashtra";
+  const buyerState = address?.state || SELLER_INFO.state;
   const isInterState =
     buyerState.trim().toLowerCase() !== SELLER_INFO.state.toLowerCase();
 
@@ -113,10 +113,6 @@ export function CreditNoteView({
                 <strong>GSTIN:</strong> {SELLER_INFO.gstin} ·{" "}
                 <strong>State Code:</strong> {SELLER_INFO.stateCode} (
                 {SELLER_INFO.state})
-              </p>
-              <p>
-                <strong>PAN:</strong> {SELLER_INFO.pan} · <strong>CIN:</strong>{" "}
-                {SELLER_INFO.cin}
               </p>
             </div>
           </div>

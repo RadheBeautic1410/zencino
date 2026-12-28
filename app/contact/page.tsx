@@ -12,6 +12,7 @@ import { submitSupportInquiryAction } from "@/app/actions/support";
 import { StoreShell } from "@/components/store/store-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SELLER_INFO } from "@/config/platform";
 
 export default function ContactPage() {
   const [ticketNumber, setTicketNumber] = useState<string | null>(null);
@@ -61,7 +62,7 @@ export default function ContactPage() {
                     Email Us
                   </h3>
                   <p className="text-xs text-muted-foreground mt-1">
-                    support@zencino.com
+                    {SELLER_INFO.supportEmail}
                   </p>
                   <p className="text-2xs text-muted-foreground mt-0.5">
                     We respond within 24 business hours.
@@ -76,7 +77,7 @@ export default function ContactPage() {
                     Customer Support
                   </h3>
                   <p className="text-xs text-muted-foreground mt-1">
-                    +91 98765 43210 (Mon–Fri, 10 AM – 6 PM IST)
+                    {SELLER_INFO.supportPhone} (Mon–Fri, 10 AM – 6 PM IST)
                   </p>
                 </div>
               </div>
@@ -85,14 +86,15 @@ export default function ContactPage() {
                 <MapPin className="text-primary mt-1 shrink-0" size={20} />
                 <div>
                   <h3 className="font-bold text-sm uppercase tracking-ui">
-                    Operations Center
+                    Registered Address
                   </h3>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Zencino Retail Solutions Pvt. Ltd.
+                    {SELLER_INFO.legalName}
                     <br />
-                    Unit 402, Trade Link Hub, Lower Parel
+                    {SELLER_INFO.addressLine1}, {SELLER_INFO.addressLine2}
                     <br />
-                    Mumbai, Maharashtra 400013, India
+                    {SELLER_INFO.city}, {SELLER_INFO.state}{" "}
+                    {SELLER_INFO.pincode}, {SELLER_INFO.country}
                   </p>
                 </div>
               </div>

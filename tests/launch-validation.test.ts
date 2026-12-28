@@ -191,9 +191,9 @@ test("Launch Invariant: 7-Day return eligibility policy", () => {
 
 test("Launch Invariant: Statutory store profile & statutory policies", () => {
   // Disclosures
-  assert.equal(SELLER_INFO.gstin, "27AAACZ1234A1Z5");
-  assert.equal(SELLER_INFO.pan, "AAACZ1234A");
-  assert.equal(SELLER_INFO.stateCode, "27");
+  assert.equal(SELLER_INFO.gstin, "24CRZPT2186G1Z1");
+  assert.equal(SELLER_INFO.stateCode, SELLER_INFO.gstin.slice(0, 2));
+  assert.equal(SELLER_INFO.state, "Gujarat");
   assert.equal(SELLER_INFO.country, "India");
 
   // Policies
