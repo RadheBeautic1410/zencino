@@ -26,18 +26,16 @@ export const SELLER_INFO = {
   defaultHsn: "39269099", // Optical acrylic organizers & household storage
 };
 
-/**
- * Storefront social profiles. Handles are placeholders until the accounts are
- * claimed — the footer renders only the entries listed here, so drop any row
- * that will not exist at launch.
- */
 /** Customer chat line; the storefront's floating button opens wa.me with it. */
 export const WHATSAPP_NUMBER = "919499673369";
 
+/**
+ * Storefront social profiles, all verified live on 22 Dec 2026 (handle
+ * "zencinoindia"; "zencino" belongs to other people). The footer renders only
+ * the entries listed here.
+ */
 export const SOCIAL_LINKS = [
-  { href: "https://instagram.com/zencino", label: "Instagram" },
-  { href: "https://facebook.com/zencino", label: "Facebook" },
-  { href: "https://youtube.com/@zencino", label: "YouTube" },
-  { href: "https://x.com/zencino", label: "X" },
-  { href: "https://pinterest.com/zencino", label: "Pinterest" },
+  { href: "https://instagram.com/zencinoindia", label: "Instagram" },
+  { href: "https://facebook.com/zencinoindia", label: "Facebook" },
+  { href: "https://youtube.com/@zencinoindia", label: "YouTube" },
 ] as const;

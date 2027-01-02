@@ -92,6 +92,34 @@
       "when": 1792840058246,
       "tag": "0012_blog_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797334360118,
+      "tag": "0013_amazon_sales",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797510221365,
+      "tag": "0014_amazon_selling_fees",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797511310908,
+      "tag": "0015_amazon_ads_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797513677887,
+      "tag": "0016_amazon_orders_reports",
+      "breakpoints": true
     }
   ]
 }

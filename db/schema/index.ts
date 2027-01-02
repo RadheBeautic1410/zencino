@@ -13,3 +13,4 @@ export * from "@/db/schema/settings";
 export * from "@/db/schema/coupons";
 export * from "@/db/schema/shipping";
 export * from "@/db/schema/blog";
+export * from "@/db/schema/amazon";
