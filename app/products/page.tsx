@@ -20,6 +20,12 @@ interface SearchParams {
   sort?: "newest" | "price-asc" | "price-desc";
 }
 
+const SORTS = [
+  { label: "Newest", value: "newest" },
+  { label: "Price: Low to High", short: "Low–High", value: "price-asc" },
+  { label: "Price: High to Low", short: "High–Low", value: "price-desc" },
+] as const;
+
 export default async function ProductsPage({
   searchParams,
 }: {
@@ -40,106 +46,133 @@ export default async function ProductsPage({
     getStorefrontCategories(),
   ]);
 
+  const sortSuffix = sort === "newest" ? "" : `&sort=${sort}`;
+  const categoryHref = (slug?: string) =>
+    slug
+      ? `/products?category=${slug}${sortSuffix}`
+      : `/products${sort === "newest" ? "" : `?sort=${sort}`}`;
+  const sortHref = (value: string) =>
+    `/products?${categorySlug ? `category=${categorySlug}&` : ""}sort=${value}`;
+  const activeName =
+    categories.find((c) => c.slug === categorySlug)?.name ?? "All products";
+  const categoryLinks = [
+    { href: categoryHref(), id: "all", name: "All products", slug: undefined },
+    ...categories.map((c) => ({
+      href: categoryHref(c.slug),
+      id: c.id,
+      name: c.name,
+      slug: c.slug,
+    })),
+  ];
+
   return (
     <StoreShell>
-      <div className="mx-auto max-w-7xl px-6 py-10 md:py-16">
-        {/* Header */}
-        <div className="border-b border-border/80 pb-6 md:pb-8">
-          <p className="text-xs font-bold uppercase tracking-widest text-emerald-800 mb-2">
-            Curated Catalog
-          </p>
-          <h1 className="font-heading text-3xl font-extrabold tracking-tight md:text-5xl text-foreground">
-            All Products
-          </h1>
-          <p className="mt-3 text-sm text-muted-foreground max-w-xl leading-relaxed">
-            Useful products for the home, kitchen, desk and kids. Order directly
-            or through our verified Amazon India listings.
-          </p>
-        </div>
+      <div className="mx-auto max-w-7xl px-4 pt-6 pb-16 sm:px-6 lg:px-10 lg:pt-8 lg:pb-20">
+        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+          <Link className="hover:text-primary" href="/">
+            Home
+          </Link>{" "}
+          / {activeName}
+        </nav>
 
-        {/* Categories Bar & Sort Controls */}
-        <div className="mt-5 flex flex-col gap-3 border-b border-border/80 pb-4 md:mt-6 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4">
-          {/* One swipeable row on phones; wraps from md up. */}
-          <div className="-mx-6 flex snap-x items-center gap-2 overflow-x-auto px-6 pb-1 scrollbar-none md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
-            <Link
-              className={`shrink-0 snap-start whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-ui transition-all ${
-                categorySlug
-                  ? "bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/70"
-                  : "bg-primary text-primary-foreground shadow-2xs"
-              }`}
-              href="/products"
-            >
-              All Categories
-            </Link>
-            {categories.map((c) => (
+        <div className="mt-2 mb-5 flex flex-wrap items-end justify-between gap-4 lg:mb-7">
+          <h1 className="font-heading text-3xl font-semibold tracking-tight text-primary md:text-5xl">
+            {activeName}
+          </h1>
+          <nav aria-label="Sort products" className="flex items-center gap-1.5">
+            <span className="mr-1 text-sm font-semibold">Sort</span>
+            {SORTS.map((option) => (
               <Link
-                className={`shrink-0 snap-start whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-ui transition-all ${
-                  categorySlug === c.slug
-                    ? "bg-primary text-primary-foreground shadow-2xs"
-                    : "bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/70"
+                aria-current={sort === option.value ? "true" : undefined}
+                className={`rounded-full px-3 py-2 text-[0.8125rem] font-semibold whitespace-nowrap sm:px-3.5 ${
+                  sort === option.value
+                    ? "bg-primary text-primary-foreground"
+                    : "border border-border bg-card text-foreground/85 hover:bg-primary-wash"
                 }`}
-                href={`/products?category=${c.slug}${sort === "newest" ? "" : `&sort=${sort}`}`}
-                key={c.id}
+                href={sortHref(option.value)}
+                key={option.value}
               >
-                {c.name}
+                {"short" in option ? (
+                  <>
+                    <span className="sm:hidden">{option.short}</span>
+                    <span className="hidden sm:inline">{option.label}</span>
+                  </>
+                ) : (
+                  option.label
+                )}
               </Link>
             ))}
-          </div>
-
-          {/* Sort Selector */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-ui text-muted-foreground">
-              Sort:
-            </span>
-            <div className="flex items-center gap-0.5 whitespace-nowrap text-2xs font-semibold uppercase tracking-ui sm:gap-1.5 sm:text-xs">
-              <Link
-                className={`px-2 py-1 ${sort === "newest" ? "text-primary font-bold underline" : "text-muted-foreground hover:text-foreground"}`}
-                href={`/products?${categorySlug ? `category=${categorySlug}&` : ""}sort=newest`}
-              >
-                Newest
-              </Link>
-              <span className="text-muted-foreground/40">·</span>
-              <Link
-                className={`px-2 py-1 ${sort === "price-asc" ? "text-primary font-bold underline" : "text-muted-foreground hover:text-foreground"}`}
-                href={`/products?${categorySlug ? `category=${categorySlug}&` : ""}sort=price-asc`}
-              >
-                <span className="hidden sm:inline">Price: </span>Low–High
-              </Link>
-              <span className="text-muted-foreground/40">·</span>
-              <Link
-                className={`px-2 py-1 ${sort === "price-desc" ? "text-primary font-bold underline" : "text-muted-foreground hover:text-foreground"}`}
-                href={`/products?${categorySlug ? `category=${categorySlug}&` : ""}sort=price-desc`}
-              >
-                <span className="hidden sm:inline">Price: </span>High–Low
-              </Link>
-            </div>
-          </div>
+          </nav>
         </div>
 
-        {/* Product Grid */}
-        <div className="mt-8">
-          {products.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-border/80 bg-card p-16 text-center shadow-2xs">
-              <p className="font-heading text-lg font-bold text-foreground">
-                No products found in this selection
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Try switching categories or view all products.
-              </p>
-              <Link
-                className="mt-6 inline-block rounded-full bg-primary px-6 py-2.5 text-xs font-bold uppercase tracking-ui text-primary-foreground hover:bg-primary/90 transition-all shadow-xs"
-                href="/products"
-              >
-                Reset Catalog Filter
-              </Link>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-              {products.map((prod) => (
-                <ProductCard key={prod.id} product={prod} />
+        {/* Phones and tablets: one swipeable row of categories. */}
+        <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:hidden [&::-webkit-scrollbar]:hidden">
+          {categoryLinks.map((c) => (
+            <Link
+              className={`shrink-0 rounded-full px-3.5 py-2 text-[0.8125rem] font-medium whitespace-nowrap ${
+                categorySlug === c.slug
+                  ? "bg-primary font-semibold text-primary-foreground"
+                  : "border border-border bg-card text-foreground/85"
+              }`}
+              href={c.href}
+              key={c.id}
+            >
+              {c.name}
+            </Link>
+          ))}
+        </div>
+
+        <div className="flex items-start gap-8">
+          <aside
+            aria-label="Filter by category"
+            className="sticky top-36 hidden w-64 shrink-0 rounded-3xl border border-border/70 bg-card p-5 lg:block"
+          >
+            <h2 className="mb-3 text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">
+              Categories
+            </h2>
+            <ul className="space-y-0.5">
+              {categoryLinks.map((c) => (
+                <li key={c.id}>
+                  <Link
+                    aria-current={categorySlug === c.slug ? "page" : undefined}
+                    className={`flex min-h-10 items-center rounded-xl px-3 text-sm ${
+                      categorySlug === c.slug
+                        ? "bg-primary font-bold text-primary-foreground"
+                        : "font-medium text-foreground/85 hover:bg-primary-wash"
+                    }`}
+                    href={c.href}
+                  >
+                    {c.name}
+                  </Link>
+                </li>
               ))}
-            </div>
-          )}
+            </ul>
+          </aside>
+
+          <div className="min-w-0 flex-1">
+            {products.length === 0 ? (
+              <div className="rounded-3xl border border-dashed border-border/80 bg-card p-16 text-center">
+                <p className="font-heading text-lg font-semibold text-foreground">
+                  No products found in this selection
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Try another category or view all products.
+                </p>
+                <Link
+                  className="mt-6 inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground hover:bg-primary/90"
+                  href="/products"
+                >
+                  View all products
+                </Link>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
+                {products.map((prod) => (
+                  <ProductCard key={prod.id} product={prod} />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </StoreShell>

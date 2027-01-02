@@ -3,7 +3,6 @@
 import type { Icon } from "@phosphor-icons/react";
 import {
   ArrowRight,
-  CaretDown,
   FacebookLogo,
   Heart,
   InstagramLogo,
@@ -18,7 +17,7 @@ import {
   YoutubeLogo,
 } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   type CSSProperties,
   type ReactNode,
@@ -74,6 +73,17 @@ const COLLECTION_LINKS = [
     href: "/products",
     label: "Browse everything",
   },
+];
+
+/** The category row under the header, in the order shoppers look for them. */
+const CATEGORY_CHIPS = [
+  { href: "/categories/toys", label: "Toys" },
+  { href: "/categories/home-kitchen", label: "Home & Kitchen" },
+  { href: "/categories/kitchen-dining", label: "Kitchen & Dining" },
+  { href: "/categories/storage-organization", label: "Storage & Organization" },
+  { href: "/categories/stationery-office", label: "Stationery & Office" },
+  { href: "/categories/desk-accessories", label: "Desk Accessories" },
+  { href: "/categories/beauty-personal-care", label: "Beauty & Personal Care" },
 ];
 
 /** Flat links sitting to the right of the two menus. */
@@ -133,92 +143,6 @@ const SOCIAL_ICONS: Record<string, Icon> = {
   YouTube: YoutubeLogo,
 };
 
-interface MenuLink {
-  hint: string;
-  href: string;
-  label: string;
-}
-
-/** A hover-and-click nav menu. Pointer opens it in CSS, Escape closes it. */
-function NavMenu({
-  label,
-  links,
-  onNavigate,
-}: {
-  label: string;
-  links: readonly MenuLink[];
-  onNavigate: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
-  return (
-    <div className="group/menu relative">
-      <button
-        aria-expanded={open}
-        aria-haspopup="true"
-        className="flex items-center gap-1.5 rounded-full px-3 py-2 text-[0.8125rem] text-foreground/75 transition-colors hover:text-foreground group-hover/menu:text-foreground"
-        onClick={() => setOpen(!open)}
-        type="button"
-      >
-        {label}
-        <CaretDown
-          className={`transition-transform duration-300 group-hover/menu:rotate-180 ${
-            open ? "rotate-180" : ""
-          }`}
-          size={10}
-          weight="bold"
-        />
-      </button>
-
-      <div
-        className={`absolute left-0 top-full w-88 pt-3 transition-all duration-200 group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100 ${
-          open
-            ? "visible translate-y-0 opacity-100"
-            : "invisible -translate-y-1 opacity-0"
-        }`}
-      >
-        <div className="overflow-hidden rounded-2xl border border-border/70 bg-background/97 p-2 shadow-2xl backdrop-blur-xl">
-          {links.map((link) => (
-            <Link
-              className="group/item flex items-center justify-between gap-4 rounded-xl px-4 py-3 transition-colors hover:bg-primary-wash"
-              href={link.href}
-              key={link.href}
-              onClick={() => {
-                setOpen(false);
-                onNavigate();
-              }}
-            >
-              <span>
-                <span className="block text-sm font-semibold text-foreground transition-colors group-hover/item:text-primary">
-                  {link.label}
-                </span>
-                <span className="mt-0.5 block text-2xs text-muted-foreground">
-                  {link.hint}
-                </span>
-              </span>
-              <ArrowRight
-                className="shrink-0 text-primary opacity-0 transition-all duration-300 group-hover/item:translate-x-0.5 group-hover/item:opacity-100"
-                size={14}
-                weight="bold"
-              />
-            </Link>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function StoreShell({
   children,
   tone = "default",
@@ -229,8 +153,8 @@ export function StoreShell({
 }) {
   const luxe = tone === "luxe";
   const router = useRouter();
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [noticeOpen, setNoticeOpen] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const mobileSearchRef = useRef<HTMLInputElement>(null);
@@ -263,7 +187,6 @@ export function StoreShell({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setMobileSearchOpen(false);
         setMobileMenuOpen(false);
       }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -271,7 +194,7 @@ export function StoreShell({
         if (desktopSearchRef.current?.offsetParent) {
           desktopSearchRef.current.focus();
         } else {
-          setMobileSearchOpen(true);
+          mobileSearchRef.current?.focus();
         }
       }
     };
@@ -296,7 +219,7 @@ export function StoreShell({
   // the header, so either reading would be of something taller than the chrome.
   useEffect(() => {
     const measure = () => {
-      if (window.scrollY > 4 || mobileMenuOpen || mobileSearchOpen) {
+      if (window.scrollY > 4 || mobileMenuOpen) {
         return;
       }
       const notice = noticeOpen ? (noticeRef.current?.offsetHeight ?? 0) : 0;
@@ -307,14 +230,7 @@ export function StoreShell({
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [mobileMenuOpen, mobileSearchOpen, noticeOpen]);
-
-  // The panel is worthless without focus landing in the field.
-  useEffect(() => {
-    if (mobileSearchOpen) {
-      mobileSearchRef.current?.focus();
-    }
-  }, [mobileSearchOpen]);
+  }, [mobileMenuOpen, noticeOpen]);
 
   const dismissNotice = () => {
     setNoticeOpen(false);
@@ -327,7 +243,6 @@ export function StoreShell({
 
   const closeAll = () => {
     setMobileMenuOpen(false);
-    setMobileSearchOpen(false);
   };
 
   const handleSearch = (event: React.FormEvent) => {
@@ -373,7 +288,15 @@ export function StoreShell({
         >
           <div className="mx-auto flex max-w-7xl items-center justify-center gap-2.5 px-12 py-2 text-center text-2xs tracking-wide">
             <span className="inline-flex size-1.5 shrink-0 animate-pulse rounded-full bg-gold" />
-            <span>Complimentary pan-India delivery on orders above ₹999</span>
+            <span>
+              Free delivery on orders above ₹999
+              <span className="hidden sm:inline">
+                {" "}
+                <span className="text-gold">·</span> Direct orders ship within
+                24 hours <span className="text-gold">·</span> Also on Amazon
+                Prime
+              </span>
+            </span>
           </div>
           <button
             aria-label="Dismiss announcement"
@@ -387,7 +310,7 @@ export function StoreShell({
       )}
 
       <header
-        className={`header-settle sticky top-0 z-50 border-b border-border/50 bg-page/85 backdrop-blur-xl ${
+        className={`header-settle sticky top-0 z-50 border-b border-border bg-background ${
           luxe ? "luxe-header" : ""
         }`}
         data-menu-open={mobileMenuOpen || undefined}
@@ -399,14 +322,13 @@ export function StoreShell({
           className="scroll-progress absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-linear-to-r from-primary via-gold to-primary"
         />
 
-        <div className="header-tighten mx-auto flex max-w-7xl items-center gap-3 px-6 py-3.5">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2.5 sm:px-6 lg:gap-3 lg:px-10 lg:py-4.5">
           <button
             aria-expanded={mobileMenuOpen}
             aria-label="Toggle navigation menu"
             className="-ml-1.5 rounded-full p-2 text-foreground transition-colors hover:bg-muted/70 lg:hidden"
             onClick={() => {
               setMobileMenuOpen(!mobileMenuOpen);
-              setMobileSearchOpen(false);
             }}
             type="button"
           >
@@ -421,77 +343,42 @@ export function StoreShell({
             <BrandLogo className="h-6 sm:h-7" onDark={luxe} priority />
           </Link>
 
-          <nav
-            aria-label="Main navigation"
-            className="ml-6 hidden items-center gap-1 lg:flex"
+          {/* A real field rather than a button that opens one: search is the
+              shop's main way in. */}
+          <form
+            className="relative hidden flex-1 lg:mx-6 lg:block"
+            onSubmit={handleSearch}
           >
-            {luxe && (
-              <Link aria-current="page" className="luxe-home-pill" href="/">
-                Home
-              </Link>
-            )}
-            <NavMenu label="Shop" links={SHOP_LINKS} onNavigate={closeAll} />
-            <NavMenu
-              label="Collections"
-              links={COLLECTION_LINKS}
-              onNavigate={closeAll}
+            <MagnifyingGlass
+              className="-translate-y-1/2 absolute top-1/2 left-4.5 text-muted-foreground"
+              size={18}
             />
-            {NAV_LINKS.map((link) => (
-              <Link
-                className="rounded-full px-3 py-2 text-[0.8125rem] text-foreground/75 transition-colors hover:text-foreground"
-                href={link.href}
-                key={link.href}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="ml-auto flex items-center gap-2">
-            {/* A real field rather than a button that opens one — the header
-                has the room, and it is the shop's main way in. */}
-            <form className="relative hidden lg:block" onSubmit={handleSearch}>
-              <MagnifyingGlass
-                className="-translate-y-1/2 absolute top-1/2 left-4 text-muted-foreground"
-                size={14}
-              />
-              <input
-                aria-label="Search products"
-                className="w-64 rounded-full border border-border/70 bg-background/70 py-2.5 pr-10 pl-10 text-xs text-foreground transition-all placeholder:text-muted-foreground/70 focus:border-primary/40 focus:bg-background focus:outline-none focus:ring-4 focus:ring-primary/8"
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search products…"
-                ref={desktopSearchRef}
-                type="search"
-                value={searchQuery}
-              />
-              <button
-                aria-label="Search"
-                className="-translate-y-1/2 absolute top-1/2 right-1.5 grid size-7 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
-                type="submit"
-              >
-                <MagnifyingGlass size={13} weight="bold" />
-              </button>
-            </form>
-
-            <button
+            <input
               aria-label="Search products"
-              className="rounded-full p-2 text-foreground/75 transition-colors hover:bg-muted/70 hover:text-primary lg:hidden"
-              onClick={() => {
-                setMobileSearchOpen(!mobileSearchOpen);
-                setMobileMenuOpen(false);
-              }}
-              type="button"
+              className="h-12 w-full rounded-full border border-border bg-muted/60 pr-28 pl-11.5 text-[0.9375rem] text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:bg-background focus:outline-none focus:ring-4 focus:ring-primary/8"
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search toys, kitchen tools, desk mats…"
+              ref={desktopSearchRef}
+              type="search"
+              value={searchQuery}
+            />
+            <button
+              className="-translate-y-1/2 absolute top-1/2 right-1.5 h-9 rounded-full bg-primary px-4.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              type="submit"
             >
-              <MagnifyingGlass size={18} weight="bold" />
+              Search
             </button>
+          </form>
 
+          <div className="ml-auto flex items-center gap-1 lg:ml-0 lg:gap-2">
             <Link
               aria-label="Customer account"
-              className="rounded-full p-2 text-foreground/75 transition-colors hover:bg-muted/70 hover:text-primary"
+              className="flex items-center gap-2 rounded-full p-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted/70 lg:px-3.5"
               href="/account"
               title="Customer account"
             >
-              <User size={18} />
+              <User size={20} />
+              <span className="hidden lg:inline">Account</span>
             </Link>
 
             <Link
@@ -500,16 +387,21 @@ export function StoreShell({
                   ? `Shopping bag, ${cartCount} ${cartCount === 1 ? "item" : "items"}`
                   : "Shopping bag"
               }
-              className="group relative inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+              className="relative inline-flex h-11 items-center gap-2 rounded-full bg-gold px-3 text-sm font-bold text-gold-foreground transition-colors hover:bg-gold/90 sm:px-4.5"
               href="/cart"
               title="Shopping bag"
             >
-              <ShoppingCart size={15} weight="bold" />
-              <span className="hidden sm:inline">Bag</span>
+              <ShoppingCart size={19} weight="bold" />
+              <span className="hidden sm:inline">
+                Bag
+                {cartCount > 0
+                  ? ` · ${cartCount > 99 ? "99+" : cartCount}`
+                  : ""}
+              </span>
               {cartCount > 0 && (
                 <span
                   aria-hidden="true"
-                  className="-top-1.5 -right-1.5 absolute grid h-5 min-w-5 place-items-center rounded-full bg-amber-400 px-1 font-bold text-2xs text-black leading-none shadow"
+                  className="-top-1 -right-1 absolute grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-2xs leading-none font-bold text-primary-foreground sm:hidden"
                 >
                   {cartCount > 99 ? "99+" : cartCount}
                 </span>
@@ -518,31 +410,59 @@ export function StoreShell({
           </div>
         </div>
 
-        {mobileSearchOpen && (
-          <div className="animate-in fade-in slide-in-from-top-2 border-t border-border/60 bg-background/97 px-6 py-5 backdrop-blur-xl duration-300 lg:hidden">
-            <form className="relative" onSubmit={handleSearch}>
-              <MagnifyingGlass
-                className="-translate-y-1/2 absolute top-1/2 left-4 text-primary-soft"
-                size={16}
-                weight="bold"
-              />
-              <input
-                aria-label="Search products"
-                className="w-full rounded-full border border-border/80 bg-muted/30 py-3.5 pr-24 pl-11 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:bg-background focus:outline-none"
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search products…"
-                ref={mobileSearchRef}
-                type="search"
-                value={searchQuery}
-              />
-              <button
-                className="-translate-y-1/2 absolute top-1/2 right-2 rounded-full bg-primary px-4 py-2 text-2xs font-bold uppercase tracking-ui text-primary-foreground"
-                type="submit"
+        {/* Phones: the field is always open under the logo row. */}
+        <form
+          className="relative px-4 pb-3 sm:px-6 lg:hidden"
+          onSubmit={handleSearch}
+        >
+          <MagnifyingGlass
+            className="-translate-y-1/2 absolute top-[calc(50%-0.375rem)] left-8 text-muted-foreground sm:left-10"
+            size={18}
+          />
+          <input
+            aria-label="Search products"
+            className="h-11.5 w-full rounded-full border border-border bg-muted/60 pr-4 pl-11 text-[0.9375rem] text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:bg-background focus:outline-none"
+            enterKeyHint="search"
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder="Search toys, kitchen tools…"
+            ref={mobileSearchRef}
+            type="search"
+            value={searchQuery}
+          />
+        </form>
+
+        {/* /products carries its own full category list. */}
+        {pathname !== "/products" && (
+          <nav
+            aria-label="Categories"
+            className="border-t border-border/60 lg:border-t-0"
+          >
+            <div className="mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] sm:px-6 lg:px-10 lg:pt-0 lg:pb-3.5 [&::-webkit-scrollbar]:hidden">
+              <Link
+                className={`shrink-0 rounded-full px-3.5 py-2 text-[0.8125rem] font-semibold lg:text-sm ${
+                  pathname === "/products"
+                    ? "bg-primary text-primary-foreground"
+                    : "border border-border bg-card text-foreground/85 hover:bg-primary-wash lg:border-transparent lg:bg-transparent"
+                }`}
+                href="/products"
               >
-                Search
-              </button>
-            </form>
-          </div>
+                All products
+              </Link>
+              {CATEGORY_CHIPS.map((chip) => (
+                <Link
+                  className={`shrink-0 rounded-full px-3.5 py-2 text-[0.8125rem] font-medium lg:text-sm ${
+                    pathname === chip.href
+                      ? "bg-primary font-semibold text-primary-foreground"
+                      : "border border-border bg-card text-foreground/85 hover:bg-primary-wash lg:border-transparent lg:bg-transparent"
+                  }`}
+                  href={chip.href}
+                  key={chip.href}
+                >
+                  {chip.label}
+                </Link>
+              ))}
+            </div>
+          </nav>
         )}
 
         {mobileMenuOpen && (

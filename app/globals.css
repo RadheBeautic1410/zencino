@@ -441,12 +441,12 @@ body {
 @keyframes header-settle {
   /* `from` mirrors the header's own utility classes so nothing jumps at rest. */
   from {
-    background-color: color-mix(in oklch, var(--background) 60%, transparent);
-    border-bottom-color: color-mix(in oklch, var(--border) 50%, transparent);
+    background-color: var(--background);
+    border-bottom-color: var(--border);
     box-shadow: 0 0 0 0 transparent;
   }
   to {
-    background-color: color-mix(in oklch, var(--background) 90%, transparent);
+    background-color: var(--background);
     border-bottom-color: var(--border);
     box-shadow: 0 12px 32px -20px rgba(19, 56, 50, 0.45);
   }

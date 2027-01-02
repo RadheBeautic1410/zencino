@@ -1,6 +1,8 @@
 "use client";
 
 import { CaretLeft, CaretRight, Check, Copy } from "@phosphor-icons/react";
+import Image from "next/image";
+import Link from "next/link";
 import {
   type ReactNode,
   useCallback,
@@ -112,5 +114,98 @@ export function CopyCode({ code }: { code: string }) {
         />
       )}
     </button>
+  );
+}
+
+/** One product the hero window can show, with its prices already formatted. */
+export interface HeroFind {
+  alt: string;
+  category: string | null;
+  id: string;
+  image: string;
+  mrp: string | null;
+  name: string;
+  price: string | null;
+  slug: string;
+}
+
+/**
+ * The hero's display window: one real product under a gold-rimmed arch, and
+ * a row of portholes that swap which find stands in it. Every picture stays
+ * mounted so a swap is a crossfade, not a fresh load.
+ */
+export function HeroWindow({ finds }: { finds: HeroFind[] }) {
+  const [active, setActive] = useState(0);
+  const shown = finds[active] ?? finds[0];
+
+  return (
+    <div className="luxe-hero-window-wrap">
+      <Link
+        aria-label={`${shown.name}${shown.price ? `, ${shown.price}` : ""}`}
+        className="luxe-hero-window group"
+        href={`/products/${shown.slug}`}
+      >
+        <span className="luxe-hero-window-stage">
+          {finds.map((find, idx) => (
+            <Image
+              alt={idx === active ? find.alt : ""}
+              className={`luxe-hero-window-img ${idx === active ? "is-active" : ""}`}
+              fill
+              key={find.id}
+              priority={idx === 0}
+              sizes="(max-width: 1024px) 80vw, 30vw"
+              src={find.image}
+            />
+          ))}
+        </span>
+
+        <span aria-hidden className="luxe-hero-window-caption">
+          {shown.category && (
+            <span className="block text-xs text-[oklch(0.45_0.05_166)]">
+              {shown.category}
+            </span>
+          )}
+          <span className="mt-1 line-clamp-2 font-heading text-base leading-snug font-semibold text-[oklch(0.24_0.06_167)] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
+            {shown.name}
+          </span>
+          {shown.price && (
+            <span className="mt-2 flex items-baseline gap-2">
+              <span className="text-lg font-bold text-[oklch(0.24_0.06_167)]">
+                {shown.price}
+              </span>
+              {shown.mrp && (
+                <span className="text-sm text-[oklch(0.5_0.03_166)] line-through">
+                  {shown.mrp}
+                </span>
+              )}
+            </span>
+          )}
+        </span>
+      </Link>
+
+      {finds.length > 1 && (
+        <ul aria-label="Choose a product to show" className="luxe-hero-portholes">
+          {finds.map((find, idx) => (
+            <li key={find.id}>
+              <button
+                aria-label={`Show ${find.name}`}
+                aria-pressed={idx === active}
+                className="luxe-hero-porthole"
+                onClick={() => setActive(idx)}
+                type="button"
+              >
+                <Image
+                  alt=""
+                  className="object-contain p-1.5"
+                  fill
+                  sizes="4rem"
+                  src={find.image}
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
