@@ -1422,3 +1422,14 @@ body {
     animation: none !important;
   }
 }
+
+/* Product page sticky buy bar (mobile): keep the page end and the WhatsApp
+   button clear of it while it is showing. */
+@media (width < 64rem) {
+  body:has([data-sticky-buy]) {
+    padding-bottom: 5.5rem;
+  }
+  body:has([data-sticky-buy]) .whatsapp-fab {
+    bottom: 6rem;
+  }
+}

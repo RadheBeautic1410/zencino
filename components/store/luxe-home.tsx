@@ -97,7 +97,7 @@ export function LuxeHero({
         <div className="absolute inset-0 bg-linear-to-r from-[oklch(0.24_0.06_167)] from-20% via-[oklch(0.24_0.06_167/0.4)] via-42% to-transparent to-60%" />
       </div>
 
-      <div className="relative mx-auto flex max-w-7xl items-center px-6 pt-12 pb-6 sm:px-10 lg:min-h-[min(56vw,52rem)] lg:pt-8 lg:pb-24">
+      <div className="relative mx-auto flex max-w-7xl items-center px-6 pt-[calc(var(--header-h,4.5rem)+1.5rem)] pb-6 sm:px-10 lg:min-h-[min(56vw,52rem)] lg:pt-8 lg:pb-24">
         <div className="relative z-2 max-w-xl">
           <p className="intro text-2xs font-semibold uppercase tracking-[0.42em] text-white/75">
             {content.eyebrowBadge || "Premium home essentials"}

@@ -643,13 +643,33 @@
   --primary-foreground: var(--gold-foreground);
   --primary-wash: oklch(1 0 0 / 0.08);
   color: var(--foreground);
-  /* Transparent at rest so the hero shows through; the scroll-linked
-     header-settle animation is swapped for a dark-emerald one below. */
-  background-color: transparent;
-  border-bottom-color: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  animation-name: luxe-header-settle !important;
+  /* Solid emerald by default: iOS Safari (no scroll timelines) and
+     reduced-motion visitors never get the settle animation, and a
+     transparent header there leaves the white logo over cream sections. */
+  background-color: oklch(0.2 0.05 168 / 0.94);
+  border-bottom-color: oklch(1 0 0 / 0.08);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+/* Where the scroll-linked settle can run, start transparent over the hero
+   and let it fade to the solid emerald above. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .luxe-header {
+      background-color: transparent;
+      border-bottom-color: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      animation-name: luxe-header-settle !important;
+    }
+  }
+}
+/* The open mobile menu lives inside the header and pushes the hero down, so
+   a transparent bar would show the cream page behind the white icons. */
+.luxe-header[data-menu-open] {
+  background-color: oklch(0.2 0.05 168 / 0.98);
+  border-bottom-color: oklch(1 0 0 / 0.08);
+  animation-name: none !important;
 }
 @keyframes luxe-header-settle {
   from {

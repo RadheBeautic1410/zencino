@@ -44,24 +44,25 @@ export default async function ProductsPage({
     <StoreShell>
       <div className="mx-auto max-w-7xl px-6 py-10 md:py-16">
         {/* Header */}
-        <div className="border-b border-border/80 pb-8">
+        <div className="border-b border-border/80 pb-6 md:pb-8">
           <p className="text-xs font-bold uppercase tracking-widest text-emerald-800 mb-2">
             Curated Catalog
           </p>
-          <h1 className="font-heading text-4xl font-extrabold tracking-tight md:text-5xl text-foreground">
+          <h1 className="font-heading text-3xl font-extrabold tracking-tight md:text-5xl text-foreground">
             All Products
           </h1>
           <p className="mt-3 text-sm text-muted-foreground max-w-xl leading-relaxed">
-            Thoughtfully engineered crystal-clear organization solutions for
-            your everyday spaces. Available directly or on Amazon Prime.
+            Useful products for the home, kitchen, desk and kids. Order directly
+            or through our verified Amazon India listings.
           </p>
         </div>
 
         {/* Categories Bar & Sort Controls */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-b border-border/80 pb-4">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="mt-5 flex flex-col gap-3 border-b border-border/80 pb-4 md:mt-6 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4">
+          {/* One swipeable row on phones; wraps from md up. */}
+          <div className="-mx-6 flex snap-x items-center gap-2 overflow-x-auto px-6 pb-1 scrollbar-none md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
             <Link
-              className={`rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-ui transition-all ${
+              className={`shrink-0 snap-start whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-ui transition-all ${
                 categorySlug
                   ? "bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/70"
                   : "bg-primary text-primary-foreground shadow-2xs"
@@ -72,7 +73,7 @@ export default async function ProductsPage({
             </Link>
             {categories.map((c) => (
               <Link
-                className={`rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-ui transition-all ${
+                className={`shrink-0 snap-start whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-ui transition-all ${
                   categorySlug === c.slug
                     ? "bg-primary text-primary-foreground shadow-2xs"
                     : "bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/70"
@@ -90,7 +91,7 @@ export default async function ProductsPage({
             <span className="text-xs font-bold uppercase tracking-ui text-muted-foreground">
               Sort:
             </span>
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-ui">
+            <div className="flex items-center gap-0.5 whitespace-nowrap text-2xs font-semibold uppercase tracking-ui sm:gap-1.5 sm:text-xs">
               <Link
                 className={`px-2 py-1 ${sort === "newest" ? "text-primary font-bold underline" : "text-muted-foreground hover:text-foreground"}`}
                 href={`/products?${categorySlug ? `category=${categorySlug}&` : ""}sort=newest`}
@@ -102,14 +103,14 @@ export default async function ProductsPage({
                 className={`px-2 py-1 ${sort === "price-asc" ? "text-primary font-bold underline" : "text-muted-foreground hover:text-foreground"}`}
                 href={`/products?${categorySlug ? `category=${categorySlug}&` : ""}sort=price-asc`}
               >
-                Price: Low to High
+                <span className="hidden sm:inline">Price: </span>Low–High
               </Link>
               <span className="text-muted-foreground/40">·</span>
               <Link
                 className={`px-2 py-1 ${sort === "price-desc" ? "text-primary font-bold underline" : "text-muted-foreground hover:text-foreground"}`}
                 href={`/products?${categorySlug ? `category=${categorySlug}&` : ""}sort=price-desc`}
               >
-                Price: High to Low
+                <span className="hidden sm:inline">Price: </span>High–Low
               </Link>
             </div>
           </div>
@@ -133,7 +134,7 @@ export default async function ProductsPage({
               </Link>
             </div>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
               {products.map((prod) => (
                 <ProductCard key={prod.id} product={prod} />
               ))}

@@ -59,7 +59,7 @@ function StepPanel({ step }: { step: ShoppingStep }) {
       />
       <span
         aria-hidden
-        className="absolute inset-0 grid place-items-center text-gold/30 transition-transform duration-700 ease-out group-hover:scale-105"
+        className="absolute inset-0 hidden place-items-center text-gold/30 transition-transform sm:grid duration-700 ease-out group-hover:scale-105"
       >
         <step.icon className="coin-flip" size={52} weight="thin" />
       </span>
@@ -104,10 +104,12 @@ export function HowItWorks() {
           </Link>
         </div>
 
-        <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+        {/* Phones get a compact row per step (icon tile + copy); the tall
+            picture cards only start at sm, where there is room for them. */}
+        <ol className="grid gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4 lg:gap-4">
           {SHOPPING_STEPS.map((step, idx) => (
             <li
-              className="reveal-item relative"
+              className="reveal-item relative grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-4 rounded-2xl border border-border/60 bg-background/80 p-4 shadow-xs sm:block sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"
               key={step.title}
               style={order(idx)}
             >
@@ -122,24 +124,29 @@ export function HowItWorks() {
                 </span>
               )}
 
-              <p className="display text-2xl text-muted-foreground/35">
+              <p className="display hidden text-2xl text-muted-foreground/35 sm:block">
                 {String(idx + 1).padStart(2, "0")}
               </p>
 
-              <div className="tilt-3d card-3d group mt-3 aspect-4/3 overflow-hidden rounded-xl border border-border/60 bg-primary-wash">
+              <div className="tilt-3d card-3d group relative size-16 overflow-hidden rounded-xl border border-border/60 bg-primary-wash sm:mt-3 sm:aspect-4/3 sm:size-auto">
                 <StepPanel step={step} />
 
-                <span className="absolute bottom-3 left-3 z-2 grid size-8 place-items-center rounded-lg bg-background/90 text-primary-soft shadow-xs">
-                  <step.icon size={15} weight="light" />
+                <span className="absolute inset-0 z-2 m-auto grid size-10 place-items-center rounded-lg bg-background/90 text-primary-soft shadow-xs sm:inset-auto sm:bottom-3 sm:left-3 sm:m-0 sm:size-8">
+                  <step.icon className="size-5 sm:size-3.75" weight="light" />
                 </span>
               </div>
 
-              <h3 className="mt-4 font-heading text-sm font-semibold text-foreground">
-                {step.title}
-              </h3>
-              <p className="mt-2 text-2xs leading-relaxed text-muted-foreground">
-                {step.body}
-              </p>
+              <div className="min-w-0">
+                <p className="text-2xs font-bold uppercase tracking-eyebrow text-primary-soft sm:hidden">
+                  Step {String(idx + 1).padStart(2, "0")}
+                </p>
+                <h3 className="mt-1 font-heading text-sm font-semibold text-foreground sm:mt-4">
+                  {step.title}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:mt-2 sm:text-2xs">
+                  {step.body}
+                </p>
+              </div>
             </li>
           ))}
         </ol>

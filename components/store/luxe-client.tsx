@@ -1,7 +1,13 @@
 "use client";
 
 import { CaretLeft, CaretRight, Check, Copy } from "@phosphor-icons/react";
-import { type ReactNode, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 /**
  * A horizontal snap rail with round arrow buttons on either side. The cards
@@ -9,6 +15,23 @@ import { type ReactNode, useRef, useState } from "react";
  */
 export function LuxeRail({ children }: { children: ReactNode }) {
   const track = useRef<HTMLDivElement>(null);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+
+  const sync = useCallback(() => {
+    const el = track.current;
+    if (!el) {
+      return;
+    }
+    setAtStart(el.scrollLeft <= 4);
+    setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, [sync]);
 
   const step = (direction: 1 | -1) => {
     const el = track.current;
@@ -21,10 +44,13 @@ export function LuxeRail({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="relative">
+    // min-w-0: as a grid/flex child the rail would otherwise grow to the
+    // full width of its cards, leaving nothing to scroll.
+    <div className="relative min-w-0">
       <button
         aria-label="Previous products"
-        className="luxe-rail-arrow -left-3 md:-left-5"
+        className={`luxe-rail-arrow left-1 md:-left-5 ${atStart ? "pointer-events-none opacity-0" : ""}`}
+        disabled={atStart}
         onClick={() => step(-1)}
         type="button"
       >
@@ -33,6 +59,7 @@ export function LuxeRail({ children }: { children: ReactNode }) {
 
       <div
         className="luxe-rail -my-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 py-6"
+        onScroll={sync}
         ref={track}
       >
         {children}
@@ -40,7 +67,8 @@ export function LuxeRail({ children }: { children: ReactNode }) {
 
       <button
         aria-label="Next products"
-        className="luxe-rail-arrow -right-3 md:-right-5"
+        className={`luxe-rail-arrow right-1 md:-right-5 ${atEnd ? "pointer-events-none opacity-0" : ""}`}
+        disabled={atEnd}
         onClick={() => step(1)}
         type="button"
       >

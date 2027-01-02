@@ -390,6 +390,7 @@ export function StoreShell({
         className={`header-settle sticky top-0 z-50 border-b border-border/50 bg-page/85 backdrop-blur-xl ${
           luxe ? "luxe-header" : ""
         }`}
+        data-menu-open={mobileMenuOpen || undefined}
         ref={headerRef}
       >
         {/* Reading progress — scroll-linked in CSS, inert where unsupported */}
@@ -627,9 +628,9 @@ export function StoreShell({
           className="pointer-events-none absolute -left-32 top-0 size-120 rounded-full bg-gold/8 blur-3xl"
         />
 
-        <div className="relative mx-auto max-w-7xl px-6 pt-16 pb-8">
-          <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-4">
+        <div className="relative mx-auto max-w-7xl px-6 pt-16 pb-28 sm:pb-8">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-12">
+            <div className="col-span-2 space-y-6 sm:col-span-1 lg:col-span-4">
               <Link className="inline-block" href="/">
                 <BrandLogo className="h-6 sm:h-7" onDark />
               </Link>
@@ -684,7 +685,7 @@ export function StoreShell({
               </div>
             ))}
 
-            <div className="sm:col-span-2 lg:col-span-2">
+            <div className="col-span-2 lg:col-span-2">
               <h4 className="text-xs font-semibold text-primary-foreground">
                 Join our newsletter
               </h4>
@@ -706,7 +707,7 @@ export function StoreShell({
             </p>
           </div>
 
-          <p className="mt-5 text-3xs leading-relaxed text-primary-foreground/35">
+          <p className="mt-5 text-center text-3xs leading-relaxed text-primary-foreground/35 md:text-left">
             {SELLER_INFO.legalName} · GSTIN {SELLER_INFO.gstin} ·{" "}
             {SELLER_INFO.addressLine1}, {SELLER_INFO.city}, {SELLER_INFO.state}{" "}
             {SELLER_INFO.pincode}
@@ -717,7 +718,7 @@ export function StoreShell({
       {/* Floating chat button, pinned bottom-right on every storefront page. */}
       <a
         aria-label="Chat with us on WhatsApp"
-        className="fixed right-5 bottom-5 z-40 grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform duration-300 hover:-translate-y-0.5 hover:scale-105 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40"
+        className="whatsapp-fab fixed right-4 bottom-4 z-40 grid size-12 place-items-center sm:right-5 sm:bottom-5 sm:size-14 rounded-full bg-[#25D366] text-white shadow-lg transition-transform duration-300 hover:-translate-y-0.5 hover:scale-105 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40"
         href={`https://wa.me/${WHATSAPP_NUMBER}`}
         rel="noopener noreferrer"
         target="_blank"

@@ -123,13 +123,13 @@ export function ProductCard({ product }: ProductCardProps) {
             )}
 
             {discountPct && (
-              <span className="absolute top-3 left-3 z-2 rounded-full bg-primary/92 px-2.5 py-1 text-3xs font-bold uppercase tracking-ui text-primary-foreground backdrop-blur-xs">
+              <span className="absolute top-2 left-2 z-2 rounded-full bg-primary/92 px-2 py-0.5 sm:top-3 sm:left-3 sm:px-2.5 sm:py-1 text-3xs font-bold uppercase tracking-ui text-primary-foreground backdrop-blur-xs">
                 {discountPct}% off
               </span>
             )}
 
             {product.hasAmazonChannel && (
-              <span className="absolute top-3 right-3 z-2 rounded-full bg-gold px-2.5 py-1 text-3xs font-bold uppercase tracking-ui text-gold-foreground">
+              <span className="absolute top-2 right-2 z-2 rounded-full bg-gold px-2 py-0.5 sm:top-3 sm:right-3 sm:px-2.5 sm:py-1 text-3xs font-bold uppercase tracking-ui text-gold-foreground">
                 Prime
               </span>
             )}
@@ -140,15 +140,15 @@ export function ProductCard({ product }: ProductCardProps) {
             chosen there — nothing is added to a bag behind the shopper. */}
           <Link
             aria-label={`View ${product.name}`}
-            className="depth-2 absolute -bottom-5 right-4 z-2 grid size-10 place-items-center rounded-full bg-primary text-primary-foreground shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg"
+            className="depth-2 absolute -bottom-4 right-3 z-2 grid size-9 place-items-center sm:-bottom-5 sm:right-4 sm:size-10 rounded-full bg-primary text-primary-foreground shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg"
             href={href}
           >
             <ShoppingBagOpen size={16} weight="bold" />
           </Link>
         </div>
 
-        <div className="depth-1 flex flex-1 flex-col p-4 pt-5">
-          <h3 className="line-clamp-2 font-heading text-sm font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
+        <div className="depth-1 flex flex-1 flex-col p-3 pt-5 sm:p-4 sm:pt-5">
+          <h3 className="line-clamp-2 font-heading text-[0.8125rem] font-medium sm:text-sm leading-snug text-foreground transition-colors group-hover:text-primary">
             <Link href={href}>{product.name}</Link>
           </h3>
 

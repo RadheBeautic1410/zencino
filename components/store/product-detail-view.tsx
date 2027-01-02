@@ -113,6 +113,25 @@ export function ProductDetailView({ product }: ProductDetailProps) {
   const [addedSuccess, setAddedSuccess] = useState(false);
   const [cartError, setCartError] = useState<string | null>(null);
 
+  // Mobile sticky buy bar: shown while the "Ways to Purchase" box is off screen
+  const purchaseRef = useRef<HTMLDivElement>(null);
+  const [purchaseInView, setPurchaseInView] = useState(true);
+  const canPurchase = Boolean(
+    selectedVariant?.amazonEnabled || selectedVariant?.websiteEnabled
+  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the purchase box mounts/unmounts with canPurchase, so re-attach the observer
+  useEffect(() => {
+    const el = purchaseRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const io = new IntersectionObserver(([entry]) =>
+      setPurchaseInView(entry.isIntersecting)
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [canPurchase]);
+
   // When variant changes, see if there's a variant-specific image
   const handleVariantSelect = (variantId: string) => {
     setSelectedVariantId(variantId);
@@ -388,7 +407,10 @@ export function ProductDetailView({ product }: ProductDetailProps) {
           {/* Dual Purchasing Action Buttons */}
           {(selectedVariant?.amazonEnabled ||
             selectedVariant?.websiteEnabled) && (
-            <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6">
+            <div
+              className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6"
+              ref={purchaseRef}
+            >
               <p className="text-xs font-bold uppercase tracking-ui text-foreground">
                 Ways to Purchase
               </p>
@@ -580,6 +602,88 @@ export function ProductDetailView({ product }: ProductDetailProps) {
           )}
         </div>
       </div>
+
+      {/* Mobile sticky buy bar */}
+      {selectedVariant && canPurchase && !purchaseInView && (
+        <div
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-card/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_oklch(0_0_0/0.25)] backdrop-blur-xl lg:hidden"
+          data-sticky-buy
+        >
+          <div className="mx-auto flex max-w-xl items-center gap-3">
+            <div className="min-w-0 shrink-0">
+              {price === null ? (
+                <span className="text-sm font-semibold text-muted-foreground">
+                  Price on Request
+                </span>
+              ) : (
+                <>
+                  <p className="font-heading text-xl font-black leading-none text-foreground">
+                    ₹{price.toLocaleString("en-IN")}
+                  </p>
+                  {mrp && mrp > price && (
+                    <p className="mt-1 text-2xs text-muted-foreground">
+                      <span className="line-through">
+                        ₹{mrp.toLocaleString("en-IN")}
+                      </span>
+                      {discountPct && (
+                        <span className="ml-1 font-bold text-emerald-700">
+                          {discountPct}% off
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+            <div className="flex min-w-0 flex-1 justify-end gap-2">
+              {selectedVariant.amazonEnabled && (
+                <a
+                  className={`flex items-center justify-center gap-1.5 rounded-full bg-[#FF9900] px-4 py-3 text-xs font-extrabold text-black ${
+                    selectedVariant.websiteEnabled ? "shrink-0" : "flex-1"
+                  }`}
+                  href={`/api/outbound/amazon?variantId=${selectedVariant.id}`}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <span>
+                    {selectedVariant.websiteEnabled ? "Amazon" : "Buy on Amazon"}
+                  </span>
+                  <ArrowSquareOut size={14} weight="bold" />
+                </a>
+              )}
+              {selectedVariant.websiteEnabled &&
+                (addedSuccess ? (
+                  <Link
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-3 text-xs font-extrabold text-primary-foreground"
+                    href="/cart"
+                  >
+                    <Check size={16} weight="bold" />
+                    <span>View Bag</span>
+                  </Link>
+                ) : (
+                  <button
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-3 text-xs font-extrabold text-primary-foreground disabled:opacity-50"
+                    disabled={isAdding}
+                    onClick={() => handleAddToCart(selectedVariant.id)}
+                    type="button"
+                  >
+                    {isAdding ? (
+                      <SpinnerGap className="animate-spin" size={16} />
+                    ) : (
+                      <Bag size={16} weight="bold" />
+                    )}
+                    <span>{isAdding ? "Adding..." : "Add to Bag"}</span>
+                  </button>
+                ))}
+            </div>
+          </div>
+          {cartError && (
+            <p className="mt-2 text-center text-2xs font-medium text-destructive">
+              {cartError}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
