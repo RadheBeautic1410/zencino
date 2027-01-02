@@ -113,6 +113,25 @@ export function ProductDetailView({ product }: ProductDetailProps) {
   const [addedSuccess, setAddedSuccess] = useState(false);
   const [cartError, setCartError] = useState<string | null>(null);
 
+  // Mobile sticky buy bar: shown while the "Ways to Purchase" box is off screen
+  const purchaseRef = useRef<HTMLDivElement>(null);
+  const [purchaseInView, setPurchaseInView] = useState(true);
+  const canPurchase = Boolean(
+    selectedVariant?.amazonEnabled || selectedVariant?.websiteEnabled
+  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the purchase box mounts/unmounts with canPurchase, so re-attach the observer
+  useEffect(() => {
+    const el = purchaseRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const io = new IntersectionObserver(([entry]) =>
+      setPurchaseInView(entry.isIntersecting)
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [canPurchase]);
+
   // When variant changes, see if there's a variant-specific image
   const handleVariantSelect = (variantId: string) => {
     setSelectedVariantId(variantId);
@@ -229,7 +248,7 @@ export function ProductDetailView({ product }: ProductDetailProps) {
       <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 lg:items-start">
         {/* Gallery Section */}
         <div className="min-w-0 space-y-4 lg:col-span-7">
-          <div onTouchEnd={handleTouchEnd} onTouchStart={handleTouchStart} className={`aspect-square w-full touch-pan-y overflow-hidden rounded-3xl border border-border/80 bg-card ${activeMedia?.isVideo ? "relative shadow-sm" : "tilt-3d card-3d"}`}>
+          <div onTouchEnd={handleTouchEnd} onTouchStart={handleTouchStart} className="relative aspect-square w-full touch-pan-y overflow-hidden rounded-3xl border border-border/80 bg-card">
             {activeMedia?.isVideo ? (
               // biome-ignore lint/a11y/useMediaCaption: product videos are uploaded without caption tracks.
               <video
@@ -244,7 +263,7 @@ export function ProductDetailView({ product }: ProductDetailProps) {
             ) : activeMedia ? (
               <Image
                 alt={activeMedia.altText || product.name}
-                className="gallery-turn object-cover"
+                className="object-contain"
                 fill
                 key={activeMedia.id}
                 priority
@@ -257,11 +276,6 @@ export function ProductDetailView({ product }: ProductDetailProps) {
               </div>
             )}
 
-            {discountPct && (
-              <span className="absolute top-4 left-4 rounded-full bg-emerald-700/90 text-white backdrop-blur-xs px-3 py-1 text-xs font-extrabold uppercase tracking-ui shadow-xs">
-                {discountPct}% OFF
-              </span>
-            )}
           </div>
 
           {/* Thumbnails Row */}
@@ -313,12 +327,12 @@ export function ProductDetailView({ product }: ProductDetailProps) {
         {/* Product Purchase & Option Details */}
         <div className="min-w-0 space-y-5 md:space-y-6 lg:col-span-5">
           {product.category && (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-800 text-xs font-bold tracking-wider uppercase">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-primary-wash px-3 py-1 text-xs font-semibold tracking-[0.06em] text-primary uppercase">
               <span>{product.category.name}</span>
             </div>
           )}
 
-          <h1 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl md:text-4xl text-foreground leading-tight break-words">
+          <h1 className="font-heading text-2xl leading-tight font-semibold tracking-tight wrap-break-word text-primary sm:text-3xl md:text-4xl">
             {product.name}
           </h1>
 
@@ -331,7 +345,7 @@ export function ProductDetailView({ product }: ProductDetailProps) {
                 </span>
               ) : (
                 <>
-                  <span className="font-heading text-3xl md:text-4xl font-black text-foreground">
+                  <span className="font-heading text-3xl font-semibold text-primary md:text-4xl">
                     ₹{price.toLocaleString("en-IN")}
                   </span>
                   {mrp && mrp > price && (
@@ -339,9 +353,14 @@ export function ProductDetailView({ product }: ProductDetailProps) {
                       ₹{mrp.toLocaleString("en-IN")}
                     </span>
                   )}
-                  {discountPct && (
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
-                      Save {discountPct}%
+                  {discountPct && mrp && (
+                    <span className="rounded-full bg-primary-wash px-2.5 py-1 text-xs font-bold text-primary">
+                      {discountPct}% off · save ₹{(mrp - price).toLocaleString("en-IN")}
+                    </span>
+                  )}
+                  {selectedVariant?.amazonEnabled && (
+                    <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground">
+                      Also on Prime
                     </span>
                   )}
                 </>
@@ -388,35 +407,17 @@ export function ProductDetailView({ product }: ProductDetailProps) {
           {/* Dual Purchasing Action Buttons */}
           {(selectedVariant?.amazonEnabled ||
             selectedVariant?.websiteEnabled) && (
-            <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6">
+            <div
+              className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6"
+              ref={purchaseRef}
+            >
               <p className="text-xs font-bold uppercase tracking-ui text-foreground">
                 Ways to Purchase
               </p>
 
-              {/* Path A: Amazon Outbound Link */}
-              {selectedVariant?.amazonEnabled && (
-                <div className="space-y-1.5">
-                  <a
-                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[#FF9900] hover:bg-[#FF9900]/90 text-black py-3.5 px-6 font-extrabold text-sm tracking-wide shadow-xs transition-all hover:scale-101"
-                    href={`/api/outbound/amazon?variantId=${selectedVariant.id}`}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    <span>Buy on Amazon</span>
-                    <ArrowSquareOut size={16} weight="bold" />
-                  </a>
-                  <p className="text-center text-2xs text-muted-foreground">
-                    You will complete your order on Amazon.in.
-                  </p>
-                  <p className="text-center text-2xs font-semibold text-muted-foreground">
-                    Zencino coupon codes apply to zencino.com orders only.
-                  </p>
-                </div>
-              )}
-
               {/* Path B: Direct Storefront Checkout */}
               {selectedVariant?.websiteEnabled && (
-                <div className="pt-1 space-y-1.5">
+                <div className="space-y-1.5">
                   {addedSuccess ? (
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs font-semibold text-emerald-900">
@@ -474,6 +475,27 @@ export function ProductDetailView({ product }: ProductDetailProps) {
                   <p className="text-center text-2xs text-muted-foreground">
                     Direct orders ship within 24h · Free delivery &gt; ₹999 ·
                     Secure checkout
+                  </p>
+                </div>
+              )}
+
+              {/* Path A: Amazon Outbound Link */}
+              {selectedVariant?.amazonEnabled && (
+                <div className="space-y-1.5">
+                  <a
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-gold text-gold-foreground hover:bg-gold/90 py-3.5 px-6 font-extrabold text-sm tracking-wide shadow-xs transition-all hover:scale-101"
+                    href={`/api/outbound/amazon?variantId=${selectedVariant.id}`}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    <span>Buy on Amazon</span>
+                    <ArrowSquareOut size={16} weight="bold" />
+                  </a>
+                  <p className="text-center text-2xs text-muted-foreground">
+                    You will complete your order on Amazon.in.
+                  </p>
+                  <p className="text-center text-2xs font-semibold text-muted-foreground">
+                    Zencino coupon codes apply to zencino.com orders only.
                   </p>
                 </div>
               )}
@@ -579,6 +601,88 @@ export function ProductDetailView({ product }: ProductDetailProps) {
           )}
         </div>
       </div>
+
+      {/* Mobile sticky buy bar */}
+      {selectedVariant && canPurchase && !purchaseInView && (
+        <div
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-card/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_oklch(0_0_0/0.25)] backdrop-blur-xl lg:hidden"
+          data-sticky-buy
+        >
+          <div className="mx-auto flex max-w-xl items-center gap-3">
+            <div className="min-w-0 shrink-0">
+              {price === null ? (
+                <span className="text-sm font-semibold text-muted-foreground">
+                  Price on Request
+                </span>
+              ) : (
+                <>
+                  <p className="font-heading text-xl font-black leading-none text-foreground">
+                    ₹{price.toLocaleString("en-IN")}
+                  </p>
+                  {mrp && mrp > price && (
+                    <p className="mt-1 text-2xs text-muted-foreground">
+                      <span className="line-through">
+                        ₹{mrp.toLocaleString("en-IN")}
+                      </span>
+                      {discountPct && (
+                        <span className="ml-1 font-bold text-emerald-700">
+                          {discountPct}% off
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+            <div className="flex min-w-0 flex-1 justify-end gap-2">
+              {selectedVariant.amazonEnabled && (
+                <a
+                  className={`flex items-center justify-center gap-1.5 rounded-full bg-gold px-4 py-3 text-xs font-extrabold text-gold-foreground ${
+                    selectedVariant.websiteEnabled ? "shrink-0" : "flex-1"
+                  }`}
+                  href={`/api/outbound/amazon?variantId=${selectedVariant.id}`}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <span>
+                    {selectedVariant.websiteEnabled ? "Amazon" : "Buy on Amazon"}
+                  </span>
+                  <ArrowSquareOut size={14} weight="bold" />
+                </a>
+              )}
+              {selectedVariant.websiteEnabled &&
+                (addedSuccess ? (
+                  <Link
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-3 text-xs font-extrabold text-primary-foreground"
+                    href="/cart"
+                  >
+                    <Check size={16} weight="bold" />
+                    <span>View Bag</span>
+                  </Link>
+                ) : (
+                  <button
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-3 text-xs font-extrabold text-primary-foreground disabled:opacity-50"
+                    disabled={isAdding}
+                    onClick={() => handleAddToCart(selectedVariant.id)}
+                    type="button"
+                  >
+                    {isAdding ? (
+                      <SpinnerGap className="animate-spin" size={16} />
+                    ) : (
+                      <Bag size={16} weight="bold" />
+                    )}
+                    <span>{isAdding ? "Adding..." : "Add to Bag"}</span>
+                  </button>
+                ))}
+            </div>
+          </div>
+          {cartError && (
+            <p className="mt-2 text-center text-2xs font-medium text-destructive">
+              {cartError}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

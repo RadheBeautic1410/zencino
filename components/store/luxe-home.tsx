@@ -13,7 +13,6 @@ import {
   Leaf,
   Package,
   PencilSimple,
-  Play,
   PuzzlePiece,
   ShieldCheck,
   ShoppingCart,
@@ -24,7 +23,12 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import type { CategoryTile } from "@/components/store/category-grid";
-import { CopyCode, LuxeRail } from "@/components/store/luxe-client";
+import {
+  CopyCode,
+  type HeroFind,
+  HeroWindow,
+  LuxeRail,
+} from "@/components/store/luxe-client";
 import { delay, order } from "@/components/store/motion";
 import type { ProductCardProps } from "@/components/store/product-card";
 import { WaveEdge } from "@/components/store/wave-edge";
@@ -66,98 +70,127 @@ function Leaves() {
 
 interface LuxeHeroProps {
   content: HomepageContentData;
+  /** The catalog's latest; the hero picks its window finds from these. */
+  products: LuxeProduct[];
   secondaryCtaLink: string;
   secondaryCtaText: string;
 }
 
-/** The rendered showroom scene; its left side is kept empty for the copy. */
+/** Stands in the window when the catalog has no pictured products yet. */
 const HERO_SCENE = "/home/luxe-hero.png";
+
+/** How many finds the window rotates through. */
+const WINDOW_FINDS = 5;
+
+/**
+ * One pictured product per category first, so the portholes show the range —
+ * a toy beside a desk mat beside a kitchen gadget — then fills from the rest.
+ */
+function pickFinds(products: LuxeProduct[]): HeroFind[] {
+  const seen = new Set<string>();
+  const spread: LuxeProduct[] = [];
+  const rest: LuxeProduct[] = [];
+  for (const product of products) {
+    if (!product.primaryImage) {
+      continue;
+    }
+    const key = product.primaryCategoryName ?? product.id;
+    if (seen.has(key)) {
+      rest.push(product);
+    } else {
+      seen.add(key);
+      spread.push(product);
+    }
+  }
+
+  return [...spread, ...rest].slice(0, WINDOW_FINDS).map((product) => {
+    const { price, mrp } = pricing(product);
+    return {
+      alt: product.primaryImageAlt || product.name,
+      category: product.primaryCategoryName,
+      id: product.id,
+      image: product.primaryImage as string,
+      mrp: mrp ? money(mrp) : null,
+      name: product.name,
+      price: price ? money(price) : null,
+      slug: product.slug,
+    };
+  });
+}
 
 export function LuxeHero({
   content,
+  products,
   secondaryCtaLink,
   secondaryCtaText,
 }: LuxeHeroProps) {
+  const finds = pickFinds(products);
+
   return (
     <section className="relative overflow-hidden">
-      {/* Wide screens: the scene fills the band and the copy sits in its
-          empty left side. */}
-      <div
-        aria-hidden
-        className="intro-backdrop absolute inset-0 hidden [mask-image:linear-gradient(to_bottom,black_72%,transparent)] lg:block"
-      >
-        <Image
-          alt=""
-          className="object-cover object-[right_75%]"
-          fill
-          priority
-          sizes="100vw"
-          src={HERO_SCENE}
-        />
-        <div className="absolute inset-0 bg-linear-to-r from-[oklch(0.24_0.06_167)] from-20% via-[oklch(0.24_0.06_167/0.4)] via-42% to-transparent to-60%" />
-      </div>
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 pt-[calc(var(--header-h,4.5rem)+2rem)] pb-14 sm:px-10 lg:grid-cols-12 lg:gap-8 lg:pt-10 lg:pb-14">
+        <div className="max-w-xl lg:col-span-6">
+          {content.eyebrowBadge && (
+            <p className="intro text-sm text-white/70">
+              {content.eyebrowBadge}
+            </p>
+          )}
 
-      <div className="relative mx-auto flex max-w-7xl items-center px-6 pt-12 pb-6 sm:px-10 lg:min-h-[min(56vw,52rem)] lg:pt-8 lg:pb-24">
-        <div className="relative z-2 max-w-xl">
-          <p className="intro text-2xs font-semibold uppercase tracking-[0.42em] text-white/75">
-            {content.eyebrowBadge || "Premium home essentials"}
-          </p>
-
-          <h1 className="intro mt-5 font-heading text-[2.6rem] leading-[1.05] font-bold text-white sm:text-5xl lg:text-[3.3rem]">
+          <h1 className="intro luxe-hero-title mt-4 font-heading text-white">
             {content.headline}
-            <span className="luxe-gold-text mt-1 block italic">
-              {content.headlineSub}
-            </span>
+            {content.headlineSub && (
+              <span className="luxe-hero-title-sub mt-2 block text-white/70">
+                {content.headlineSub}
+              </span>
+            )}
           </h1>
 
           <p
-            className="intro mt-6 max-w-md text-sm leading-relaxed text-white/80 md:text-base"
-            style={delay(300)}
+            className="intro mt-7 max-w-[34rem] text-base leading-relaxed text-white/80"
+            style={delay(240)}
           >
             {content.description}
           </p>
 
           <div
-            className="intro mt-8 flex flex-wrap items-center gap-4"
-            style={delay(420)}
+            className="intro mt-9 flex flex-wrap items-center gap-4"
+            style={delay(360)}
           >
             <Link
-              className="luxe-btn-gold group"
+              className="luxe-btn-gold"
               href={content.ctaPrimaryLink || "/products"}
             >
-              {content.ctaPrimaryText || "Shop Now"}
-              <ArrowRight
-                className="transition-transform duration-300 group-hover:translate-x-1"
-                size={16}
-                weight="bold"
-              />
+              {content.ctaPrimaryText || "Shop all products"}
             </Link>
-            <Link className="luxe-btn-ghost group" href={secondaryCtaLink}>
-              <span className="grid size-6 place-items-center rounded-full bg-white text-primary">
-                {content.heroVideoUrl?.trim() ? (
-                  <Play size={10} weight="fill" />
-                ) : (
-                  <ArrowRight size={11} weight="bold" />
-                )}
-              </span>
+            <Link className="luxe-btn-ghost" href={secondaryCtaLink}>
               {secondaryCtaText}
             </Link>
           </div>
         </div>
-      </div>
 
-      {/* Narrow screens: the scene follows the copy, cropped to its display. */}
-      <div aria-hidden className="relative aspect-4/3 lg:hidden">
-        <Image
-          alt=""
-          className="object-cover object-[78%_50%]"
-          fill
-          priority
-          sizes="100vw"
-          src={HERO_SCENE}
-        />
-        <div className="absolute inset-x-0 top-0 h-16 bg-linear-to-b from-[oklch(0.27_0.068_166)] to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-b from-transparent to-[oklch(0.25_0.064_166)]" />
+        <div
+          className="intro-backdrop w-full justify-self-center lg:col-span-5 lg:col-start-8 lg:justify-self-end"
+          style={delay(120)}
+        >
+          {finds.length > 0 ? (
+            <HeroWindow finds={finds} />
+          ) : (
+            <div className="luxe-hero-window-wrap">
+              <div className="luxe-hero-window">
+                <span className="luxe-hero-window-stage">
+                  <Image
+                    alt=""
+                    className="object-cover object-[78%_50%]"
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 80vw, 30vw"
+                    src={HERO_SCENE}
+                  />
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
