@@ -3,6 +3,7 @@
 import type { Icon } from "@phosphor-icons/react";
 import {
   ArrowRight,
+  CaretDown,
   FacebookLogo,
   Heart,
   InstagramLogo,
@@ -37,27 +38,55 @@ import { ScrollMotion } from "@/components/store/scroll-motion";
 import { WaveEdge } from "@/components/store/wave-edge";
 import { SELLER_INFO, SOCIAL_LINKS, WHATSAPP_NUMBER } from "@/config/platform";
 
-/** Shop destinations, shared by the desktop menu and the mobile drawer. */
-const SHOP_LINKS = [
+/** Mega menu columns, shared by the desktop panel and the mobile drawer. */
+const MEGA_GROUPS = [
   {
-    hint: "The complete Zencino catalog",
-    href: "/products",
-    label: "All Products",
+    title: "Home",
+    links: [
+      { href: "/categories/home-kitchen", label: "Home & Kitchen" },
+      { href: "/categories/kitchen-dining", label: "Kitchen & Dining" },
+      {
+        href: "/categories/storage-organization",
+        label: "Storage & Organization",
+      },
+    ],
   },
   {
-    hint: "Everyday essentials for a smarter home",
-    href: "/categories/home-kitchen",
-    label: "Home & Kitchen",
+    title: "Work & study",
+    links: [
+      { href: "/categories/stationery-office", label: "Stationery & Office" },
+      { href: "/categories/desk-accessories", label: "Desk Accessories" },
+    ],
   },
   {
-    hint: "Keep a workspace clean and productive",
-    href: "/categories/stationery-office",
-    label: "Stationery & Office",
+    title: "Kids & family",
+    links: [
+      { href: "/categories/toys", label: "Toys" },
+      { href: "/categories/baby-care", label: "Baby Care" },
+      { href: "/categories/pet-care", label: "Pet Care" },
+    ],
   },
   {
-    hint: "Drawer, desk and wardrobe order",
-    href: "/categories/storage-organization",
-    label: "Storage & Organization",
+    title: "Care & travel",
+    links: [
+      {
+        href: "/categories/beauty-personal-care",
+        label: "Beauty & Personal Care",
+      },
+      { href: "/categories/health-fitness", label: "Health & Fitness" },
+      { href: "/categories/car-travel", label: "Car & Travel" },
+    ],
+  },
+] as const;
+
+/** Links beside "Shop" in the one-row header; the last hides below xl. */
+const TOP_LINKS = [
+  { href: "/categories/toys", label: "Toys" },
+  { href: "/categories/home-kitchen", label: "Home & Kitchen" },
+  {
+    href: "/categories/desk-accessories",
+    label: "Desk Accessories",
+    wide: true,
   },
 ];
 
@@ -73,17 +102,6 @@ const COLLECTION_LINKS = [
     href: "/products",
     label: "Browse everything",
   },
-];
-
-/** The category row under the header, in the order shoppers look for them. */
-const CATEGORY_CHIPS = [
-  { href: "/categories/toys", label: "Toys" },
-  { href: "/categories/home-kitchen", label: "Home & Kitchen" },
-  { href: "/categories/kitchen-dining", label: "Kitchen & Dining" },
-  { href: "/categories/storage-organization", label: "Storage & Organization" },
-  { href: "/categories/stationery-office", label: "Stationery & Office" },
-  { href: "/categories/desk-accessories", label: "Desk Accessories" },
-  { href: "/categories/beauty-personal-care", label: "Beauty & Personal Care" },
 ];
 
 /** Flat links sitting to the right of the two menus. */
@@ -155,6 +173,10 @@ export function StoreShell({
   const router = useRouter();
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
+  const megaCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const megaHoverAt = useRef(0);
   const [noticeOpen, setNoticeOpen] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const mobileSearchRef = useRef<HTMLInputElement>(null);
@@ -188,19 +210,48 @@ export function StoreShell({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMobileMenuOpen(false);
+        setMobileSearchOpen(false);
+        setMegaOpen(false);
       }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         if (desktopSearchRef.current?.offsetParent) {
           desktopSearchRef.current.focus();
         } else {
-          mobileSearchRef.current?.focus();
+          setMobileSearchOpen(true);
         }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  // A new page closes the mega menu.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on navigation only
+  useEffect(() => {
+    setMegaOpen(false);
+  }, [pathname]);
+
+  // The search panel on phones is worthless without focus landing in it.
+  useEffect(() => {
+    if (mobileSearchOpen) {
+      mobileSearchRef.current?.focus();
+    }
+  }, [mobileSearchOpen]);
+
+  // Pointer can cross the gap between "Shop" and the panel without it closing.
+  const openMega = () => {
+    if (megaCloseTimer.current) {
+      clearTimeout(megaCloseTimer.current);
+    }
+    if (!megaOpen) {
+      megaHoverAt.current = Date.now();
+    }
+    setMegaOpen(true);
+  };
+  const closeMegaSoon = () => {
+    megaCloseTimer.current = setTimeout(() => setMegaOpen(false), 160);
+  };
 
   // Every page mounts its own shell, so the dismissal has to outlive it.
   useEffect(() => {
@@ -243,6 +294,8 @@ export function StoreShell({
 
   const closeAll = () => {
     setMobileMenuOpen(false);
+    setMobileSearchOpen(false);
+    setMegaOpen(false);
   };
 
   const handleSearch = (event: React.FormEvent) => {
@@ -322,13 +375,14 @@ export function StoreShell({
           className="scroll-progress absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-linear-to-r from-primary via-gold to-primary"
         />
 
-        <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2.5 sm:px-6 lg:gap-3 lg:px-10 lg:py-4.5">
+        <div className="mx-auto flex max-w-7xl items-center gap-1 px-3 py-2 sm:px-6 lg:gap-2 lg:px-10 lg:py-3.5">
           <button
             aria-expanded={mobileMenuOpen}
             aria-label="Toggle navigation menu"
-            className="-ml-1.5 rounded-full p-2 text-foreground transition-colors hover:bg-muted/70 lg:hidden"
+            className="-ml-1 grid size-11 place-items-center rounded-full text-foreground transition-colors hover:bg-muted/70 lg:hidden"
             onClick={() => {
               setMobileMenuOpen(!mobileMenuOpen);
+              setMobileSearchOpen(false);
             }}
             type="button"
           >
@@ -339,46 +393,169 @@ export function StoreShell({
             )}
           </button>
 
-          <Link className="shrink-0" href="/">
+          <Link className="mr-2 shrink-0 lg:mr-5" href="/">
             <BrandLogo className="h-6 sm:h-7" onDark={luxe} priority />
           </Link>
 
-          {/* A real field rather than a button that opens one: search is the
-              shop's main way in. */}
+          <nav
+            aria-label="Main navigation"
+            className="hidden items-center gap-0.5 lg:flex"
+          >
+            {/* No relative wrapper: the panel spans the whole header. */}
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: hover only opens the panel early; the Shop button is the keyboard control */}
+            {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: as above */}
+            <div onMouseEnter={openMega} onMouseLeave={closeMegaSoon}>
+              <button
+                aria-controls="mega-menu"
+                aria-expanded={megaOpen}
+                className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors ${
+                  megaOpen
+                    ? "bg-primary text-primary-foreground"
+                    : "text-foreground hover:bg-primary-wash"
+                }`}
+                onClick={() =>
+                  // A click just after hover opened it should not shut it.
+                  setMegaOpen(
+                    Date.now() - megaHoverAt.current < 500 ? true : !megaOpen
+                  )
+                }
+                type="button"
+              >
+                <List size={16} weight="bold" />
+                Shop
+                <CaretDown
+                  className={`transition-transform duration-200 ${megaOpen ? "rotate-180" : ""}`}
+                  size={11}
+                  weight="bold"
+                />
+              </button>
+
+              {megaOpen && (
+                <div
+                  className="absolute inset-x-0 top-full border-b border-border bg-background shadow-[0_24px_48px_-24px_oklch(0.26_0.065_168/0.35)]"
+                  id="mega-menu"
+                >
+                  <div className="mx-auto grid max-w-7xl grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.25fr)] gap-8 px-10 py-8">
+                    {MEGA_GROUPS.map((group) => (
+                      <div key={group.title}>
+                        <p className="text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                          {group.title}
+                        </p>
+                        <ul className="mt-3 space-y-0.5">
+                          {group.links.map((link) => (
+                            <li key={link.href}>
+                              <Link
+                                className={`-mx-3 flex min-h-10 items-center rounded-xl px-3 text-[0.9375rem] font-medium transition-colors ${
+                                  pathname === link.href
+                                    ? "bg-primary-wash text-primary"
+                                    : "text-foreground hover:bg-primary-wash hover:text-primary"
+                                }`}
+                                href={link.href}
+                                onClick={closeAll}
+                              >
+                                {link.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                    <div className="flex flex-col gap-3">
+                      <Link
+                        className="group flex flex-1 flex-col justify-between gap-4 rounded-3xl bg-primary p-5 text-primary-foreground"
+                        href="/products"
+                        onClick={closeAll}
+                      >
+                        <span className="grid size-10 place-items-center rounded-xl bg-gold text-gold-foreground">
+                          <ArrowRight size={18} weight="bold" />
+                        </span>
+                        <span>
+                          <span className="block font-heading text-xl font-semibold">
+                            Shop all products
+                          </span>
+                          <span className="mt-1 block text-sm text-primary-foreground/75">
+                            Every category in one place
+                          </span>
+                        </span>
+                      </Link>
+                      {COLLECTION_LINKS.filter(
+                        (c) => c.href !== "/products"
+                      ).map((collection) => (
+                        <Link
+                          className="flex items-center justify-between gap-3 rounded-2xl bg-gold-subtle px-4 py-3 text-sm font-semibold text-gold-foreground hover:bg-gold-subtle/70"
+                          href={collection.href}
+                          key={collection.href}
+                          onClick={closeAll}
+                        >
+                          {collection.label}
+                          <ArrowRight size={14} weight="bold" />
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {TOP_LINKS.map((link) => (
+              <Link
+                className={`h-11 shrink-0 items-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors ${
+                  link.wide ? "hidden xl:flex" : "flex"
+                } ${
+                  pathname === link.href
+                    ? "bg-primary-wash text-primary"
+                    : "text-foreground/85 hover:bg-primary-wash hover:text-primary"
+                }`}
+                href={link.href}
+                key={link.href}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+
+          {/* A real field on desktop: search is the shop's main way in. */}
           <form
-            className="relative hidden flex-1 lg:mx-6 lg:block"
+            className="relative ml-auto hidden w-full max-w-sm min-w-48 lg:block xl:max-w-md"
             onSubmit={handleSearch}
           >
             <MagnifyingGlass
-              className="-translate-y-1/2 absolute top-1/2 left-4.5 text-muted-foreground"
-              size={18}
+              className="-translate-y-1/2 absolute top-1/2 left-4 text-muted-foreground"
+              size={17}
             />
             <input
               aria-label="Search products"
-              className="h-12 w-full rounded-full border border-border bg-muted/60 pr-28 pl-11.5 text-[0.9375rem] text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:bg-background focus:outline-none focus:ring-4 focus:ring-primary/8"
+              className="h-11 w-full rounded-full border border-border bg-muted/60 pr-4 pl-10.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:bg-background focus:outline-none focus:ring-4 focus:ring-primary/8"
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search toys, kitchen tools, desk mats…"
+              placeholder="Search products…"
               ref={desktopSearchRef}
               type="search"
               value={searchQuery}
             />
-            <button
-              className="-translate-y-1/2 absolute top-1/2 right-1.5 h-9 rounded-full bg-primary px-4.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-              type="submit"
-            >
-              Search
-            </button>
           </form>
 
-          <div className="ml-auto flex items-center gap-1 lg:ml-0 lg:gap-2">
+          <div className="ml-auto flex items-center gap-0.5 lg:ml-2 lg:gap-1.5">
+            <button
+              aria-expanded={mobileSearchOpen}
+              aria-label="Search products"
+              className="grid size-11 place-items-center rounded-full text-foreground transition-colors hover:bg-muted/70 lg:hidden"
+              onClick={() => {
+                setMobileSearchOpen(!mobileSearchOpen);
+                setMobileMenuOpen(false);
+              }}
+              type="button"
+            >
+              <MagnifyingGlass size={20} weight="bold" />
+            </button>
+
             <Link
               aria-label="Customer account"
-              className="flex items-center gap-2 rounded-full p-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted/70 lg:px-3.5"
+              className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full text-sm font-semibold whitespace-nowrap text-foreground transition-colors hover:bg-muted/70 xl:px-3.5"
               href="/account"
               title="Customer account"
             >
               <User size={20} />
-              <span className="hidden lg:inline">Account</span>
+              <span className="hidden xl:inline">Account</span>
             </Link>
 
             <Link
@@ -387,7 +564,7 @@ export function StoreShell({
                   ? `Shopping bag, ${cartCount} ${cartCount === 1 ? "item" : "items"}`
                   : "Shopping bag"
               }
-              className="relative inline-flex h-11 items-center gap-2 rounded-full bg-gold px-3 text-sm font-bold text-gold-foreground transition-colors hover:bg-gold/90 sm:px-4.5"
+              className="relative inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-gold whitespace-nowrap px-3 text-sm font-bold text-gold-foreground transition-colors hover:bg-gold/90 sm:px-4.5"
               href="/cart"
               title="Shopping bag"
             >
@@ -410,92 +587,57 @@ export function StoreShell({
           </div>
         </div>
 
-        {/* Phones: the field is always open under the logo row. */}
-        <form
-          className="relative px-4 pb-3 sm:px-6 lg:hidden"
-          onSubmit={handleSearch}
-        >
-          <MagnifyingGlass
-            className="-translate-y-1/2 absolute top-[calc(50%-0.375rem)] left-8 text-muted-foreground sm:left-10"
-            size={18}
-          />
-          <input
-            aria-label="Search products"
-            className="h-11.5 w-full rounded-full border border-border bg-muted/60 pr-4 pl-11 text-[0.9375rem] text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:bg-background focus:outline-none"
-            enterKeyHint="search"
-            onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Search toys, kitchen tools…"
-            ref={mobileSearchRef}
-            type="search"
-            value={searchQuery}
-          />
-        </form>
-
-        {/* /products carries its own full category list. */}
-        {pathname !== "/products" && (
-          <nav
-            aria-label="Categories"
-            className="border-t border-border/60 lg:border-t-0"
+        {mobileSearchOpen && (
+          <form
+            className="relative border-t border-border/60 px-4 py-3 sm:px-6 lg:hidden"
+            onSubmit={handleSearch}
           >
-            <div className="mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] sm:px-6 lg:px-10 lg:pt-0 lg:pb-3.5 [&::-webkit-scrollbar]:hidden">
-              <Link
-                className={`shrink-0 rounded-full px-3.5 py-2 text-[0.8125rem] font-semibold lg:text-sm ${
-                  pathname === "/products"
-                    ? "bg-primary text-primary-foreground"
-                    : "border border-border bg-card text-foreground/85 hover:bg-primary-wash lg:border-transparent lg:bg-transparent"
-                }`}
-                href="/products"
-              >
-                All products
-              </Link>
-              {CATEGORY_CHIPS.map((chip) => (
-                <Link
-                  className={`shrink-0 rounded-full px-3.5 py-2 text-[0.8125rem] font-medium lg:text-sm ${
-                    pathname === chip.href
-                      ? "bg-primary font-semibold text-primary-foreground"
-                      : "border border-border bg-card text-foreground/85 hover:bg-primary-wash lg:border-transparent lg:bg-transparent"
-                  }`}
-                  href={chip.href}
-                  key={chip.href}
-                >
-                  {chip.label}
-                </Link>
-              ))}
-            </div>
-          </nav>
+            <MagnifyingGlass
+              className="-translate-y-1/2 absolute top-1/2 left-8 text-muted-foreground sm:left-10"
+              size={18}
+            />
+            <input
+              aria-label="Search products"
+              className="h-11.5 w-full rounded-full border border-border bg-muted/60 pr-4 pl-11 text-[0.9375rem] text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:bg-background focus:outline-none"
+              enterKeyHint="search"
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search toys, kitchen tools…"
+              ref={mobileSearchRef}
+              type="search"
+              value={searchQuery}
+            />
+          </form>
         )}
 
         {mobileMenuOpen && (
           <div className="animate-in fade-in slide-in-from-top-2 max-h-[calc(100vh-8rem)] overflow-y-auto border-t border-border/60 bg-background/97 px-6 py-6 backdrop-blur-xl duration-300 lg:hidden">
-            {[
-              { links: SHOP_LINKS, title: "Shop" },
-              { links: COLLECTION_LINKS, title: "Collections" },
-            ].map((group) => (
-              <div className="mb-6" key={group.title}>
-                <p className="text-2xs font-bold uppercase tracking-eyebrow text-muted-foreground">
+            <Link
+              className="mb-6 flex items-center justify-between rounded-2xl bg-primary px-5 py-4 text-primary-foreground"
+              href="/products"
+              onClick={closeAll}
+            >
+              <span className="font-heading text-lg font-semibold">
+                Shop all products
+              </span>
+              <ArrowRight size={16} weight="bold" />
+            </Link>
+            {MEGA_GROUPS.map((group) => (
+              <div className="mb-5" key={group.title}>
+                <p className="text-2xs font-bold tracking-eyebrow text-muted-foreground uppercase">
                   {group.title}
                 </p>
-                <nav aria-label={group.title} className="mt-3 space-y-1">
+                <nav
+                  aria-label={group.title}
+                  className="mt-2 flex flex-wrap gap-2"
+                >
                   {group.links.map((link) => (
                     <Link
-                      className="group flex items-center justify-between gap-4 rounded-xl border border-transparent px-4 py-3 transition-colors hover:border-border/70 hover:bg-primary-wash"
+                      className="rounded-full border border-border bg-card px-3.5 py-2.5 text-sm font-medium text-foreground hover:bg-primary-wash"
                       href={link.href}
                       key={link.href}
                       onClick={closeAll}
                     >
-                      <span>
-                        <span className="block text-sm font-semibold text-foreground">
-                          {link.label}
-                        </span>
-                        <span className="mt-0.5 block text-2xs text-muted-foreground">
-                          {link.hint}
-                        </span>
-                      </span>
-                      <ArrowRight
-                        className="shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-1"
-                        size={14}
-                        weight="bold"
-                      />
+                      {link.label}
                     </Link>
                   ))}
                 </nav>
